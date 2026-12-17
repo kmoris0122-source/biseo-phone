@@ -16,16 +16,16 @@
 /* 비서 허브 색(app-design-rules 4번) + 허브와 같은 유리 결. 간격 4px 단위, 버튼·칩 모서리 10, 카드 20 */
 :root{
   --bg:#fbfbf9;--fg:#17181c;--mute:#5d616b;--line:#e3e3de;--band:#1b2440;--accent:#2f62d8;--accent-bg:#e6edfc;--ok:#1f7a4d;--warn:#b4441c;
-  --glass:rgba(255,255,255,.62);--glass-line:rgba(255,255,255,.75);--glass-in:rgba(255,255,255,.5);
+  --glass:rgba(255,255,255,.62);--glass-line:rgba(255,255,255,.75);--glass-top:rgba(255,255,255,.95);--glass-in:rgba(255,255,255,.5);--shadow:rgba(27,36,64,.06);--hov:rgba(47,98,216,.05);
   --blob1:rgba(47,98,216,.22);--blob2:rgba(255,181,77,.26);--blob3:rgba(27,36,64,.10);
   --fs:16px;--r:20px;--rb:10px;
   font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","SF Pro Text",system-ui,sans-serif;
 }
 @media (prefers-color-scheme:dark){:root{--bg:#121418;--fg:#ecedf0;--mute:#a3a7b1;--line:#2a2e37;--band:#0b1020;--accent:#7fa3ff;--accent-bg:#151f3a;--ok:#6fd39b;--warn:#ff9a73;
-  --glass:rgba(30,34,44,.58);--glass-line:rgba(255,255,255,.10);--glass-in:rgba(255,255,255,.06);--blob1:rgba(127,163,255,.18);--blob2:rgba(255,181,77,.10);--blob3:rgba(0,0,0,.2)}}
+  --glass:rgba(30,34,44,.58);--glass-line:rgba(255,255,255,.10);--glass-top:rgba(255,255,255,.18);--glass-in:rgba(255,255,255,.06);--shadow:rgba(0,0,0,.25);--hov:rgba(255,255,255,.05);--blob1:rgba(127,163,255,.18);--blob2:rgba(255,181,77,.10);--blob3:rgba(0,0,0,.2)}}
 /* 밤 22시 뒤: 어두운 남색, 조용하게 */
 html.night{--bg:#0b1020;--fg:#e4e8f2;--mute:#9aa3b8;--line:#232b42;--accent:#9fb8ff;--accent-bg:#17213d;--ok:#7fd3a4;--warn:#ffb08f;
-  --glass:rgba(23,30,52,.62);--glass-line:rgba(255,255,255,.08);--glass-in:rgba(255,255,255,.05);--blob1:rgba(70,100,190,.16);--blob2:rgba(0,0,0,0);--blob3:rgba(0,0,0,0)}
+  --glass:rgba(23,30,52,.62);--glass-line:rgba(255,255,255,.08);--glass-top:rgba(255,255,255,.14);--glass-in:rgba(255,255,255,.05);--shadow:rgba(0,0,0,.3);--hov:rgba(255,255,255,.04);--blob1:rgba(70,100,190,.16);--blob2:rgba(0,0,0,0);--blob3:rgba(0,0,0,0)}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--fg);font-size:var(--fs);line-height:1.5;-webkit-text-size-adjust:100%}
 body{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 32px);word-break:keep-all;overflow-wrap:anywhere}
@@ -35,18 +35,18 @@ body::before{content:"";position:fixed;inset:-20% -20% auto -20%;height:70vh;z-i
 .num{font-variant-numeric:tabular-nums}
 .mute{color:var(--mute)}.t13{font-size:13px}
 button{font:inherit;color:inherit}
-.glass{background:var(--glass);border:1px solid var(--glass-line);border-radius:var(--r);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4)}
+.glass{background:var(--glass);border:1px solid var(--glass-line);border-top-color:var(--glass-top);box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px var(--shadow);border-radius:var(--r);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4)}
 header{display:flex;align-items:center;gap:8px;padding:8px 0 12px}
-header h1{font-size:20px;line-height:1.3;margin:0;flex:1;min-width:0}
+header h1{font-size:22px;letter-spacing:-.01em;white-space:nowrap;line-height:1.3;margin:0;flex:1;min-width:0}
 header h1 small{display:block;font-size:13px;font-weight:400;color:var(--mute)}
 .ib{min-width:44px;min-height:44px;border-radius:var(--rb);border:1px solid var(--glass-line);background:var(--glass);display:inline-flex;align-items:center;justify-content:center;position:relative;cursor:pointer;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 .ib svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .badge{position:absolute;top:4px;right:4px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--accent);color:#fff;font-size:11px;line-height:16px;text-align:center}
-.hubbtn{min-height:44px;padding:0 12px;border-radius:var(--rb);border:0;background:var(--band);color:#fff;font-weight:600;cursor:pointer}
-html.night .hubbtn{background:var(--accent);color:#0b1020}
+.hubbtn{min-height:44px;padding:0 12px;border-radius:var(--rb);border:1px solid var(--glass-line);border-top-color:var(--glass-top);background:var(--glass);color:var(--accent);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.hubbtn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 section{margin:0 0 12px;padding:16px}
-section>h2{font-size:13px;font-weight:600;color:var(--mute);margin:0 0 8px;display:flex;align-items:center;gap:8px}
-section>h2 .r{margin-left:auto;font-weight:400}
+section>h2{font-size:15px;font-weight:700;color:var(--fg);margin:0 0 8px;display:flex;align-items:center;gap:8px}
+section>h2 .r{margin-left:auto;font-weight:500;font-size:13px;color:var(--mute)}
 .lead{font-size:20px;font-weight:700;line-height:1.35;margin:0 0 4px}
 /* 브리핑 */
 .bf{border-top:1px solid var(--line)}
@@ -65,10 +65,14 @@ section>h2 .r{margin-left:auto;font-weight:400}
 /* 체크 목록 */
 .row{display:flex;align-items:flex-start;gap:12px;padding:8px 0;min-height:44px;width:100%;border:0;background:none;text-align:left;cursor:pointer;border-top:1px solid var(--line)}
 .grp>.row:first-child{border-top:0}
-.ck{flex:0 0 24px;height:24px;margin-top:2px;border-radius:7px;border:2px solid var(--mute);display:flex;align-items:center;justify-content:center}
+.row+.row{border-top-color:var(--line)}
+.ck{flex:0 0 24px;height:24px;margin-top:0;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--mute) 70%,transparent);transition:background .15s,border-color .15s;display:flex;align-items:center;justify-content:center}
 .row.on .ck{background:var(--accent);border-color:var(--accent)}
 .row.on .ck::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
 html.night .row.on .ck::after{border-color:#0b1020}
+.row{margin:0 -8px;padding:10px 8px;width:calc(100% + 16px);border-radius:var(--rb)}
+.row:hover{background:var(--hov)}
+.row:active{background:var(--hov);transform:scale(.995)}
 .row .t{flex:1;min-width:0}
 .row .t b{font-weight:500}
 .row .t small{display:block;font-size:13px;color:var(--mute)}
@@ -104,6 +108,41 @@ html.night .btn.pri{color:#0b1020}
 .al .h b{flex:1}
 .al p{margin:4px 0 0;color:var(--mute);font-size:15px}
 .al a{color:var(--accent)}
+
+/* 지금 카드 */
+.now{padding:16px 16px 12px}
+.now .eyebrow{font-size:13px;color:var(--mute);margin:0 0 4px}
+.now .lead{font-size:20px;margin:0 0 12px}
+.prog{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--mute)}
+.prog .bar{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.prog .bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{min-height:36px;padding:6px 12px;border-radius:var(--rb);border:1px solid var(--line);background:var(--glass-in);font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip:hover{background:var(--hov)}
+.chip b{font-weight:600}
+/* 타임라인 */
+.tl{position:relative;margin:4px 0 0}
+.tl .ev{position:relative;padding:6px 0 6px 20px}
+.tl .ev::before{content:"";position:absolute;left:4px;top:14px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.tl .ev::after{content:"";position:absolute;left:7px;top:24px;bottom:-8px;width:1px;background:var(--line)}
+.tl .ev:last-child::after{display:none}
+.tl .ev.past{opacity:.5}
+.tl .ev.work::before{background:var(--mute)}
+.tl .ev.tmr::before{background:transparent;border:1.5px solid var(--mute)}
+.tl .ev .tm{flex:0 0 92px}
+/* 장부 타일 */
+.money{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;text-decoration:none;color:inherit}
+.money div{padding:12px;border-radius:12px;background:var(--glass-in);border:1px solid var(--line)}
+.money div:hover{background:var(--hov)}
+.money small{display:block;font-size:13px;color:var(--mute)}
+.money b{font-size:20px;font-weight:700}
+.money em{display:block;font-style:normal;font-size:13px;color:var(--mute)}
+/* 물 막대 */
+.wbar{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;flex:1}
+.wbar button{height:28px;border-radius:6px;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);background:transparent;cursor:pointer;padding:0}
+.wbar button.on{background:var(--accent);border-color:var(--accent)}
+.water{flex-wrap:wrap}
+.water .t{flex:0 0 100%}
 /* 설정·잠금 */
 label.f{display:block;margin:12px 0 4px;font-size:13px;color:var(--mute)}
 input.in{width:100%;min-height:44px;font-size:16px;padding:8px 12px;border-radius:var(--rb);border:1px solid var(--line);background:var(--bg);color:var(--fg)}
@@ -126,7 +165,7 @@ ol.how li{margin:4px 0}
 <div class="wrap">
   <header>
     <h1 id="hd">비서<small id="hdsub">불러오는 중이에요</small></h1>
-    <button class="hubbtn" id="hub" type="button">허브</button>
+    <button class="hubbtn" id="hub" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>허브</button>
     <button class="ib" id="goAlerts" type="button" aria-label="알림함"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="badge hide" id="bdg"></span></button>
     <button class="ib" id="goSet" type="button" aria-label="설정"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </header>
@@ -181,7 +220,7 @@ function render() {
   const p = phase(), parts = { brief: briefHtml(), today: todayHtml(), night: nightHtml() };
   const order = p === 'brief' ? ['brief', 'today'] : p === 'night' ? ['night', 'today', 'brief'] : ['today', 'brief'];
   const errs = (d.errs || []).filter((e) => !/^일정: .*없/.test(e));
-  main.innerHTML = (errs.length ? `<section class="glass err">${errs.map(esc).join('<br>')}</section>` : '') + order.map((k) => parts[k]).join('');
+  main.innerHTML = (errs.length ? `<section class="glass err">${errs.map(esc).join('<br>')}</section>` : '') + (p === 'night' ? '' : nowHtml(checks())) + order.map((k) => parts[k]).join('');
   if (view === 'today' || view === 'brief' || view === 'night') $('#sec-' + view)?.scrollIntoView({ block: 'start' });
 }
 function lines(s) { return String(s || '').split('\n').map((x) => x.trim()).filter(Boolean); }
@@ -205,17 +244,20 @@ function briefHtml() {
 }
 function calHtml() {
   const c = D.cal, out = [];
-  if (D.work.work) out.push(`<div class="ev"><span class="tm num">${esc(D.work.start || '')}${D.work.end ? '~' + esc(D.work.end) : ''}</span><span>근무</span></div>`);
-  if (c) { for (const e of c.today) out.push(`<div class="ev"><span class="tm num">${e.allDay ? '종일' : esc(e.start + '~' + e.end)}</span><span>${esc(e.title)}${e.loc ? ` <span class="mute t13">${esc(e.loc)}</span>` : ''}</span></div>`); }
+  const nm = kstNow().min, toM = (t) => { const [a, b] = String(t || '').split(':').map(Number); return a * 60 + b; };
+  const evs = [];
+  if (D.work.work) evs.push({ s: D.work.start || '00:00', h: `<div class="ev work${D.work.end && toM(D.work.end) <= nm ? ' past' : ''}"><span class="tm num">${esc(D.work.start || '')}${D.work.end ? '~' + esc(D.work.end) : ''}</span><span>근무${D.work.note ? ` <span class="mute t13">${esc(D.work.note)}</span>` : ''}</span></div>` });
+  if (c) { for (const e of c.today) evs.push({ s: e.allDay ? '00:00' : e.start, h: `<div class="ev${!e.allDay && toM(e.end) <= nm ? ' past' : ''}"><span class="tm num">${e.allDay ? '종일' : esc(e.start + '~' + e.end)}</span><span>${esc(e.title)}${e.loc ? ` <span class="mute t13">${esc(e.loc)}</span>` : ''}</span></div>` }); }
+  evs.sort((a, b) => a.s.localeCompare(b.s)); out.push('<div class="tl">' + evs.map((x) => x.h).join(''));
   const tw = D.tomorrow.work, tf = c?.tomorrow?.find((e) => !e.allDay) || c?.tomorrow?.[0];
   const tl = tw.work ? `근무 ${tw.start || ''}${tw.start ? ' 시작' : ''}` : (tf ? `${tf.allDay ? '종일' : tf.start} ${tf.title}` : '일정 없음');
-  out.push(`<div class="ev"><span class="tm">내일 ${WD[(D.wd + 1) % 7]}</span><span class="mute">${esc(tl)}${tw.work && tf ? ` · ${esc(tf.allDay ? tf.title : tf.start + ' ' + tf.title)}` : ''}</span></div>`);
+  out.push(`<div class="ev tmr"><span class="tm">내일 ${WD[(D.wd + 1) % 7]}</span><span class="mute">${esc(tl)}${tw.work && tf ? ` · ${esc(tf.allDay ? tf.title : tf.start + ' ' + tf.title)}` : ''}</span></div></div>`);
   if (!c) out.push(`<p class="t13 mute">캘린더가 아직 연결되지 않아 근무 요일만 보여요. 설정에서 연결할 수 있어요.</p>`);
   return out.join('');
 }
 function ledgerHtml() {
   const l = D.ledger; if (!l) return '';
-  return `<a class="ledger" href="${LEDGER}" target="_blank" rel="noopener"><span>남은 변동비 <b class="num">${man(l.budget_left)}</b>${l.per_day_left > 0 ? ` <span class="t13 mute num">하루 ${man(l.per_day_left)}</span>` : ''}</span>${l.incen_enabled ? `<span>인센 <b class="num">${man(l.incen_left)}</b></span>` : ''}</a>`;
+  return `<a class="money" href="${LEDGER}" target="_blank" rel="noopener"><div><small>남은 변동비</small><b class="num">${man(l.budget_left)}</b>${l.per_day_left > 0 ? `<em class="num">하루 ${man(l.per_day_left)}</em>` : ''}</div>${l.incen_enabled ? `<div><small>인센 잔액</small><b class="num">${man(l.incen_left)}</b></div>` : ''}</a>`;
 }
 // 체크 항목 한 곳에서 만들기 (오늘·밤 화면 같이 씀)
 function checks() {
@@ -239,17 +281,34 @@ function listHtml(rows, folded) {
   const left = rows.filter((r) => !r.on), done = rows.filter((r) => r.on);
   return `<div class="grp">${left.map(rowHtml).join('')}</div>` + (done.length ? `<details class="done"${folded === false ? ' open' : ''}><summary>끝낸 것 ${done.length}개</summary><div class="grp">${done.map(rowHtml).join('')}</div></details>` : '');
 }
-function waterHtml(n) { return `<div class="water"><span class="t"><b>물</b> <span class="mute num">${n}/8잔</span></span><span class="cups" aria-hidden="true">${[...Array(8)].map((_, i) => `<span class="cup${i < n ? ' on' : ''}"></span>`).join('')}</span><button type="button" class="btn" data-water="-1" aria-label="물 한 잔 빼기"${n ? '' : ' disabled'}>−</button><button type="button" class="btn pri" data-water="1" aria-label="물 한 잔 더하기"${n >= 8 ? ' disabled' : ''}>+1</button></div>`; }
+function waterHtml(n) { return `<div class="water"><span class="t"><b>물</b> <span class="mute num">${n}/8잔</span></span><span class="wbar">${[...Array(8)].map((_, i) => `<button type="button" class="${i < n ? 'on' : ''}" data-wset="${i + 1 === n ? i : i + 1}" aria-label="물 ${i + 1}잔"></button>`).join('')}</span><button type="button" class="btn" data-water="-1" aria-label="물 한 잔 빼기"${n ? '' : ' disabled'}>−</button><button type="button" class="btn pri" data-water="1" aria-label="물 한 잔 더하기"${n >= 8 ? ' disabled' : ''}>+1</button></div>`; }
 function todayHtml() {
   const c = checks(); ALL = c;
   const todoLeft = c.todo.filter((r) => !r.on).length;
-  return `<section class="glass" id="sec-today"><h2>오늘 일정</h2>${calHtml()}${ledgerHtml()}</section>
+  return `<section class="glass" id="sec-today"><h2>일정</h2>${calHtml()}${ledgerHtml()}</section>
   <section class="glass"><h2>할 일<span class="r num">${todoLeft ? todoLeft + '개 남음' : ''}</span></h2>${c.todo.length ? listHtml(c.todo) : '<p class="mute">오늘 기한인 할 일이 없어요. 할 일 추가는 듀엣에 말하면 돼요.</p>'}</section>
-  <section class="glass"><h2>약·영양제</h2>${listHtml(c.pill, false)}<p class="t13 mute">한약은 하루 두 번이에요. 두 번 다 먹은 뒤 다시 누르면 마지막 한 번이 취소돼요.</p></section>
-  <section class="glass"><h2>피부</h2>${c.skinHl ? `<p class="t13"><b>오늘 할 일</b> ${esc(c.skinHl)}</p>` : ''}${listHtml(c.skin, false)}</section>
-  <section class="glass"><h2>습관·루틴</h2>${c.habit.length ? listHtml(c.habit) : '<p class="mute">오늘 할 습관·루틴이 없어요.</p>'}${waterHtml(c.water)}</section>`;
+  <section class="glass"><h2>약·영양제${cnt(c.pill)}</h2>${listHtml(c.pill, false)}<p class="t13 mute">한약은 두 번 눌러요. 다 먹은 뒤 누르면 한 번 취소돼요.</p></section>
+  <section class="glass"><h2>피부${cnt(c.skin)}</h2>${c.skinHl ? `<p class="t13"><b>오늘 할 일</b> ${esc(c.skinHl)}</p>` : ''}${listHtml(c.skin, false)}</section>
+  <section class="glass"><h2>습관·루틴${cnt(c.habit)}</h2>${c.habit.length ? listHtml(c.habit) : '<p class="mute">오늘 할 습관·루틴이 없어요.</p>'}${waterHtml(c.water)}</section>`;
 }
 let ALL = null;
+const cnt = (rows) => rows.length ? `<span class="r num">${rows.filter((r) => r.on).length}/${rows.length}</span>` : '';
+// 맨 위 '지금' 카드: 시간대별 한 줄 결론 + 오늘 체크 진행 + 바로 누를 것
+function nowHtml(c) {
+  const all = [...c.pill.filter((r) => !r.rest), ...c.skin, ...c.habit], done = all.filter((r) => r.on).length;
+  const nm = kstNow().min, toM = (t) => { const [a, b] = String(t || '').split(':').map(Number); return a * 60 + b; };
+  const next = (D.cal?.today || []).filter((e) => !e.allDay && toM(e.start) > nm)[0];
+  const todo = c.todo.filter((r) => !r.on), late = todo.filter((r) => r.due).length;
+  const p = phase(); let eye = '지금', lead = '';
+  if (p === 'brief' && D.brief) { eye = '오늘 먼저'; lead = one(D.brief['지금 챙길 것']) || one(D.brief['개인 요약']); }
+  if (!lead) lead = next ? `${next.start} ${next.title}` : todo.length ? `할 일 ${todo.length}개${late ? `, 기한 지난 것 ${late}개` : ''}` : all.length - done ? `체크 ${all.length - done}개 남았어요` : '오늘 체크는 다 했어요';
+  if (next && lead.indexOf(next.title) < 0) eye += ` · 다음 ${next.start} ${next.title}`;
+  const quick = [...c.pill, ...c.skin].filter((r) => !r.on && (r.due || r.key.startsWith('h:'))).slice(0, 3);
+  const pct = all.length ? Math.round(done / all.length * 100) : 0;
+  return `<section class="glass now"><p class="eyebrow">${esc(eye)}</p><p class="lead">${esc(lead)}</p>
+  <div class="prog"><span class="bar"><i style="width:${pct}%"></i></span><span class="num">체크 ${done}/${all.length}</span></div>
+  ${quick.length ? `<div class="chips">${quick.map((r) => `<button type="button" class="chip" data-key="${esc(r.key)}"><span class="ck" aria-hidden="true" style="flex:0 0 16px;height:16px"></span><b>${esc(r.label.split(' · ')[0])}</b>${r.st ? `<span class="mute num">${r.st}</span>` : ''}</button>`).join('')}</div>` : ''}</section>`;
+}
 function nightHtml() {
   const c = checks(); const left = [...c.pill.filter((r) => !r.on && r.due), ...c.skin.filter((r) => !r.on), ...c.habit.filter((r) => !r.on)];
   return `<section class="glass night-card" id="sec-night"><h2>밤</h2><p class="lead">회고할 시간이에요</p><p class="mute">오늘 하루는 허브에서 이어 써요.</p><button type="button" class="btn pri" data-hub>허브 회고 열기</button>
@@ -331,7 +390,8 @@ function doAct(key, act) {
   if (!navigator.onLine) toast('인터넷이 연결되면 보낼게요');
 }
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-key],[data-water],[data-hub],[data-back],[data-v]'); if (!t) return;
+  const t = e.target.closest('[data-key],[data-water],[data-wset],[data-hub],[data-back],[data-v]'); if (!t) return;
+  if (t.dataset.wset) { doAct('water', { op: 'water', n: Number(t.dataset.wset) }); return; }
   if (t.dataset.key) { const all = ALL || checks(); const r = [...all.todo, ...all.pill, ...all.skin, ...all.habit].find((x) => x.key === t.dataset.key); if (r) doAct(r.key, r.act); return; }
   if (t.dataset.water) { const n = Math.max(0, Math.min(8, (ALL?.water ?? 0) + Number(t.dataset.water))); doAct('water', { op: 'water', n }); return; }
   if (t.hasAttribute('data-hub')) { open(HUB, '_blank'); return; }

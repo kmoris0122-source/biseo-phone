@@ -27,7 +27,8 @@
 html.night{--bg:#0b1020;--fg:#e4e8f2;--mute:#9aa3b8;--line:#232b42;--accent:#9fb8ff;--accent-bg:#17213d;--ok:#7fd3a4;--warn:#ffb08f;
   --glass:rgba(23,30,52,.62);--glass-line:rgba(255,255,255,.08);--glass-top:rgba(255,255,255,.14);--glass-in:rgba(255,255,255,.05);--shadow:rgba(0,0,0,.3);--hov:rgba(255,255,255,.04);--blob1:rgba(70,100,190,.16);--blob2:rgba(0,0,0,0);--blob3:rgba(0,0,0,0)}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--fg);font-size:var(--fs);line-height:1.5;-webkit-text-size-adjust:100%}
+html{background:var(--bg)}body{background:transparent;position:relative;z-index:0}
+html,body{margin:0;color:var(--fg);font-size:var(--fs);line-height:1.5;-webkit-text-size-adjust:100%}
 body{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 32px);word-break:keep-all;overflow-wrap:anywhere}
 body::before{content:"";position:fixed;inset:-20% -20% auto -20%;height:70vh;z-index:-1;pointer-events:none;
   background:radial-gradient(40% 50% at 20% 30%,var(--blob1),transparent 70%),radial-gradient(35% 45% at 85% 20%,var(--blob2),transparent 70%),radial-gradient(50% 60% at 60% 80%,var(--blob3),transparent 70%)}
@@ -153,7 +154,30 @@ html.night .btn.pri{color:#0b1020}
 @media (prefers-color-scheme:dark){.btn.pri{color:#0b1020}}
 @media (max-width:380px){header h1{font-size:19px}.hubbtn{padding:0 10px}.hubbtn .lb{display:none}}
 .stale{color:var(--warn)}
+
 .chip .ck{flex:0 0 18px;width:18px;height:18px;margin:0;border-width:1.5px}
+/* ---- 테마 시안 ---- */
+/* A 하늘 유리: 시간대 하늘이 위에서 풀려 내려오고 카드는 흰 유리 */
+html[data-theme=A] body::before{inset:0 0 auto 0;height:360px;background:var(--sky);-webkit-mask:linear-gradient(#000 40%,transparent);mask:linear-gradient(#000 40%,transparent)}
+html[data-theme=A]{--sky:linear-gradient(180deg,#6f9fe0 0%,#a9c8f0 45%,#f3e6d8 100%)}
+html[data-theme=A][data-sky=morning]{--sky:linear-gradient(180deg,#7da2d8 0%,#c3cfe6 45%,#f6d9c4 100%)}
+html[data-theme=A][data-sky=eve]{--sky:linear-gradient(180deg,#34477a 0%,#8a6f93 45%,#f0a97a 100%)}
+html[data-theme=A] header h1,html[data-theme=A] header h1 small{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.18)}
+@media (prefers-color-scheme:light){html[data-theme=A]:not(.night) .glass{--glass:rgba(255,255,255,.72)}}
+html[data-theme=A][data-sky=night]{--sky:linear-gradient(180deg,#1a2550 0%,#141c3a 55%,#0b1020 100%)}
+@media (prefers-color-scheme:dark){html[data-theme=A]{--sky:linear-gradient(180deg,#1b2a52 0%,#24335e 50%,#121418 100%)}}
+/* B 남색 유리: 늘 어두운 남색 바탕 + 옅은 흰빛 유리(회고 마무리 카드 결) */
+html[data-theme=B]{--bg:#0e1426;--fg:#eef1f8;--mute:#a4acc2;--line:rgba(255,255,255,.09);--accent:#9fb8ff;--accent-bg:rgba(159,184,255,.14);--ok:#7fd3a4;--warn:#ffb08f;
+  --glass:rgba(255,255,255,.06);--glass-line:rgba(255,255,255,.10);--glass-top:rgba(255,255,255,.22);--glass-in:rgba(255,255,255,.05);--shadow:rgba(0,0,0,.35);--hov:rgba(255,255,255,.06);
+  --blob1:rgba(90,120,220,.30);--blob2:rgba(255,170,110,.10);--blob3:rgba(60,80,160,.25)}
+html[data-theme=B] .btn.pri{color:#0e1426}
+html[data-theme=B] .row.on .ck::after{border-color:#0e1426}
+/* C 깨끗한 회색: 회색 바탕 + 흰 카드, 유리·번짐 없음 */
+html[data-theme=C]{--bg:#f2f4f6;--glass:#fff;--glass-line:transparent;--glass-top:transparent;--shadow:transparent;--glass-in:#f7f8fa;--line:#eceef1}
+html[data-theme=C] body::before{display:none}
+html[data-theme=C] .glass{-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+html[data-theme=C] .chip,html[data-theme=C] .money div{border-color:transparent}
+@media (prefers-color-scheme:dark){html[data-theme=C]{--bg:#101215;--glass:#1b1e23;--glass-in:#23262c;--line:#2a2e35}}
 /* 설정·잠금 */
 label.f{display:block;margin:12px 0 4px;font-size:13px;color:var(--mute)}
 input.in{width:100%;min-height:44px;font-size:16px;padding:8px 12px;border-radius:var(--rb);border:1px solid var(--line);background:var(--bg);color:var(--fg)}
@@ -204,7 +228,7 @@ async function api(path, body) {
   const j = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error(j.error || ('서버 오류 ' + r.status)); e.status = r.status; throw e; } return j;
 }
 const kstNow = () => { const k = new Date(Date.now() + 9 * 36e5); return { h: k.getUTCHours(), min: k.getUTCHours() * 60 + k.getUTCMinutes() }; };
-function setNight() { const h = kstNow().h; document.documentElement.classList.toggle('night', h >= 22 || h < 5); }
+function setNight() { const h = kstNow().h; document.documentElement.dataset.theme = new URLSearchParams(location.search).get('theme') || localStorage.getItem('bp-theme') || 'A'; document.documentElement.dataset.sky = (h >= 22 || h < 5) ? 'night' : h < 11 ? 'morning' : h < 17 ? 'day' : 'eve'; document.documentElement.classList.toggle('night', h >= 22 || h < 5); }
 
 // ---------- 시간대별 순서 ----------
 function phase() {

@@ -121,7 +121,7 @@ html.night .btn.pri{color:#0b1020}
 .prog .bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;white-space:nowrap;word-break:keep-all;overflow-wrap:normal;min-height:44px;padding:8px 12px;border-radius:var(--rb);border:1px solid var(--line);background:var(--glass-in);font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip{flex:0 0 auto;width:max-content;max-width:100%;white-space:nowrap;word-break:keep-all;overflow-wrap:normal;min-height:44px;padding:8px 12px;border-radius:var(--rb);border:1px solid var(--line);background:var(--glass-in);font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .chip:hover{background:var(--hov)}
 .chip b{font-weight:600}
 /* 타임라인 */
@@ -153,6 +153,7 @@ html.night .btn.pri{color:#0b1020}
 @media (prefers-color-scheme:dark){.btn.pri{color:#0b1020}}
 @media (max-width:380px){header h1{font-size:19px}.hubbtn{padding:0 10px}.hubbtn .lb{display:none}}
 .stale{color:var(--warn)}
+.chip .ck{flex:0 0 18px;width:18px;height:18px;margin:0;border-width:1.5px}
 /* 설정·잠금 */
 label.f{display:block;margin:12px 0 4px;font-size:13px;color:var(--mute)}
 input.in{width:100%;min-height:44px;font-size:16px;padding:8px 12px;border-radius:var(--rb);border:1px solid var(--line);background:var(--bg);color:var(--fg)}

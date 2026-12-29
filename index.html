@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1b2440">
+<meta name="theme-color" content="#eaf0f6" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme:dark)">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -245,7 +246,7 @@ function draw(main) {
   const sub = view === 'alerts' || view === 'setup';
   $('#nav').hidden = !KEY; $('#tool').innerHTML = '';
   $('#nav').innerHTML = TABS.map(([k, t, d]) => `<button type="button" data-tab="${k}"${!sub && tab === k ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>${t}</button>`).join('');
-  main.className = sub || !KEY ? 'narrow' : ''; document.documentElement.dataset.tab = sub ? 'sub' : tab;
+  main.className = sub || !KEY ? 'narrow' : ''; document.documentElement.dataset.scr = sub ? 'sub' : tab;
   if (!KEY) return renderLock(main);
   const unread = (D?.alerts || []).filter((a) => a.created_at > (localStorage.getItem('bp-seen') || '')).length;
   $('#bdg').textContent = unread; $('#bdg').classList.toggle('hide', !unread);
@@ -261,18 +262,13 @@ function draw(main) {
   $('#hd').innerHTML = `${m}월 ${dd}일 ${wdk}요일<small>${esc(w)}${atTxt}</small>`;
   const errs = [...(d.errs || []), ...(X.health?.err ? ['건강 기록: ' + X.health.err] : [])].filter((e) => !/^일정: .*없/.test(e));
   const errBox = errs.length ? `<section class="glass err">${errs.map(esc).join('<br>')}</section>` : '';
-  if (wide.matches) { main.innerHTML = errBox + (LOOK === 'b' ? boardHtml() : flowHtml()); return; }
-  if (phase() !== 'night') { main.innerHTML = errBox + (LOOK === 'b' ? boardPhone() : flowPhone()); if (view && draw.jump !== view) $('#sec-' + view)?.scrollIntoView({ block: 'start' }); draw.jump = view; return; }
-  const p = phase(), parts = { brief: briefHtml(), today: todayHtml(), night: nightHtml() };
-  const order = p === 'brief' ? ['brief', 'today'] : p === 'night' ? ['night', 'today', 'brief'] : ['today', 'brief'];
-  main.innerHTML = errBox + (p === 'night' ? '' : nowHtml(checks())) + order.map((k) => parts[k]).join('') + stripHtml();
-  if (view && draw.jump !== view) $('#sec-' + view)?.scrollIntoView({ block: 'start' }); draw.jump = view;
+  if (wide.matches) { main.innerHTML = errBox + deskHtml(); return; }
+  { main.innerHTML = errBox + phoneHtml(); if (view && draw.jump !== view) $('#sec-' + view)?.scrollIntoView({ block: 'start' }); draw.jump = view; }
 }
 const skel = (n) => `<section class="glass" aria-busy="true">${'<div class="skel"></div>'.repeat(n)}</section>`;
 const stamp = (t) => { const k = new Date(t + 9 * 36e5); return `${k.getUTCMonth() + 1}/${k.getUTCDate()} ${String(k.getUTCHours()).padStart(2, '0')}:${String(k.getUTCMinutes()).padStart(2, '0')}`; };
 
 // ---------- 달력·돈·건강·기록: 열 때마다 읽고 이 화면에만 둠(기기에 저장하지 않음) ----------
-const LOOK = new URLSearchParams(location.search).get('look') || 'a'; document.documentElement.dataset.look = LOOK;
 const X = {}, SEL = { cal: '', money: '', day: '' };
 const thisMonth = () => new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 7); // 하루 기준 새벽 2시
 const slot = (t) => t === 'cal' || t === 'money' ? t + (SEL[t] ||= thisMonth()) : t;
@@ -297,13 +293,7 @@ function renderTab(main) {
   if (v.tool && wide.matches) $('#tool').innerHTML = v.tool;
   main.innerHTML = (v.tool && !wide.matches ? v.tool : '') + v.html;
 }
-function stripHtml() {
-  const l = D.ledger, h = X.health?.data, n = h ? healthNow(h) : null, ph = X.health?.err ? '못 읽음' : '…', m = D.mile;
-  const it = (k, v, s, cls) => `<div${cls ? ` class="${cls}"` : ''}><small>${k}</small><b class="num">${v}</b><small class="num">${s || ''}</small></div>`;
-  const dd = m ? dayDiff(m[0], D.day) : 0;
-  return `<section class="glass strip">${wide.matches && l ? it(l.budget_left < 0 ? '이번 달 예산 초과' : '이번 달 남은 생활비', man(Math.abs(l.budget_left)), l.per_day_left > 0 ? `하루 ${man(l.per_day_left)}씩` : '', l.budget_left < 0 ? 'over' : '') + (l.incen_enabled ? it('인센 카드 잔액', man(l.incen_left), l.incen_limit ? `한도 ${man(l.incen_limit)}` : '') : '') : ''}${it('어젯밤 수면', n ? n.sleep : ph, n?.sleepSub)}${it('걸음', n ? n.steps : ph, n?.stepsSub)}${m ? it('다음 큰 날짜', dd ? 'D-' + dd : '오늘', `${esc(m[1])} ${md(m[0])}`) : ''}</section>`;
-}
-// ---------- 시안 A(흐름)·B(판) ----------
+// ---------- 오늘 화면 조각 ----------
 const mm = (t) => { const [a, b] = String(t || '').split(':').map(Number); return a * 60 + b; };
 const span = (n) => n >= 60 ? `${Math.floor(n / 60)}시간${n % 60 ? ' ' + n % 60 + '분' : ''}` : n + '분';
 const hhmm = (n) => `${String(Math.floor(n / 60) % 24).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`;
@@ -316,36 +306,50 @@ function flowDay() {
   const ends = []; for (const e of ev) { let c = ends.findIndex((x) => x <= e.s); if (c < 0) c = ends.length; ends[c] = e.e; e.c = c; } for (const e of ev) e.n = Math.max(...ev.filter((o) => o.s < e.e && o.e > e.s).map((o) => o.c)) + 1;
   let h = ''; for (let t = Math.ceil(from / 180) * 180; t <= to; t += 180) if (Math.abs(t - nm) > 25) h += `<span class="hr num" style="top:${y(t)}%">${hhmm(t)}</span>`;
   if (w.work && w.start && w.end) h += `<div class="wkb" style="top:${y(mm(w.start))}%;height:${(mm(w.end) - mm(w.start)) / (to - from) * 100}%"><span class="num">근무 ${w.start}~${w.end}</span></div>`;
-  h += `<div class="lane${w.work ? ' w' : ''}">` + ev.map((e) => `<div class="evb${e.e <= nm ? ' past' : ''}" style="top:${y(e.s)}%;height:${(e.e - e.s) / (to - from) * 100}%;left:${e.c / e.n * 100}%;width:${100 / e.n}%"><b>${esc(e.t)}</b> <span class="num">${e.a}~${e.b}</span>${e.l ? ` <span>${esc(e.l)}</span>` : ''}</div>`).join('') + '</div>';
+  h += `<div class="lane${w.work ? ' w' : ''}">` + ev.map((e) => `<div class="evb${e.e <= nm ? ' past' : ''}${e.e - e.s < 45 ? ' s' : ''}" style="top:${y(e.s)}%;height:${(e.e - e.s) / (to - from) * 100}%;left:${e.c / e.n * 100}%;width:${100 / e.n}%"><b>${esc(e.t)}</b> <span class="num">${e.a}~${e.b}</span>${e.l ? ` <span>${esc(e.l)}</span>` : ''}</div>`).join('') + '</div>';
   h += `<div class="nowl" style="top:${y(nm)}%"><b class="num">${hhmm(nm)}</b><i></i></div>`;
   const ad = all.filter((e) => e.allDay);
-  return `<section class="glass" data-s="day" id="sec-today"><h2>하루<span class="r">${esc(nowNext())}</span></h2>${ad.length ? `<p class="ad">종일 ${ad.map((e) => esc(e.title)).join(', ')}</p>` : ''}<div class="flow">${h}</div><p class="tmrw"><span>내일</span> ${esc(tomorrowTxt())}</p></section>`;
+  return `<section class="glass" data-s="day" id="sec-today">${hd('day', '하루', `<span class="r">${esc(nowNext())}</span>`)}${ad.length ? `<p class="ad">종일 ${ad.map((e) => esc(e.title)).join(', ')}</p>` : ''}<div class="flow">${h}</div><p class="tmrw"><span>내일</span> ${esc(tomorrowTxt())}</p></section>`;
 }
+// 제목 앞 그림(기능마다 색 하나)
+const IC = { day: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>', todo: '<circle cx="12" cy="12" r="8.5"/><path d="m8.5 12 2.5 2.5 4.5-5"/>', pill: '<rect x="2.5" y="8" width="19" height="8" rx="4" transform="rotate(-45 12 12)"/><path d="m9.2 9.2 5.6 5.6"/>', skin: '<path d="M12 3.5s6 6.4 6 10.8a6 6 0 0 1-12 0C6 9.9 12 3.5 12 3.500z"/>', habit: '<path d="M20 12a8 8 0 1 1-2.6-5.900M20 3.500V8h-4.5"/>', water: '<path d="M6 4h12l-1.5 16h-9zM7 11h10"/>', money: '<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10.500h18M15 15h3"/>', health: '<path d="M12 20S4 15 4 9.300A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.300C20 15 12 20 12 20z"/>', brief: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.400M18.4 5.6 17 7M7 17l-1.4 1.4"/>' };
+const ic = (k) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+const hd = (k, t, r) => `<h2>${ic(k)}${t}${r || ''}</h2>`;
 const leftN = (c) => { const n = c.todo.filter((r) => !r.on).length; return n ? `<span class="r num">${n}개 남음</span>` : ''; };
-const todoS = (c) => `<section class="glass" data-s="todo"><h2>할 일${leftN(c)}</h2>${c.todo.length ? listHtml(c.todo) : '<p class="mute">오늘 기한인 할 일이 없어요.</p>'}${ADD}</section>`;
-const grp = (rows, cls) => `<div class="grp ${cls}">${rows.map(rowHtml).join('')}</div>`;
-const pillS = (c) => `<section class="glass" data-s="pill"><h2>약${cnt(c.pill)}</h2>${grp(c.pill, 'duo')}</section>`;
-const skinS = (c) => `<section class="glass" data-s="skin"><h2>피부${cnt(c.skin)}</h2>${c.skinHl ? `<p class="t13"><b>오늘 할 일</b> ${esc(c.skinHl)}</p>` : ''}${grp(c.skin, 'solo')}</section>`;
-const habitS = (c) => `<section class="glass" data-s="habit"><h2>습관${cnt(c.habit)}</h2>${c.habit.length ? grp(c.habit, 'duo') : '<p class="mute">오늘 할 습관·루틴이 없어요.</p>'}${waterHtml(c.water)}</section>`;
-function numsHtml() {
-  const l = D.ledger, h = X.health?.data, n = h ? healthNow(h) : null, ph = X.health?.err ? '못 읽음' : '…', m = D.mile, dd = m ? dayDiff(m[0], D.day) : 0;
-  const it = (c, k, v, s, o) => `<div class="nm${o ? ' over' : ''}" data-c="${c}"><span class="k">${k}</span><b class="num">${v}</b><span class="s num">${s || ''}</span></div>`;
-  return `<section class="glass strip nums" data-s="nums">${l ? it('money', l.budget_left < 0 ? '생활비 넘음' : '남은 생활비', man(Math.abs(l.budget_left)), l.per_day_left > 0 ? `하루 ${man(l.per_day_left)}` : '', l.budget_left < 0) + (l.incen_enabled ? it('money', '인센 카드', man(l.incen_left), l.incen_limit ? `한도 ${man(l.incen_limit)}` : '') : '') : ''}${it('health', '어젯밤 수면', n ? n.sleep : ph, n?.sleepSub)}${it('health', '걸음', n ? n.steps : ph, n?.stepsSub)}${m ? it('day', esc(m[1]), dd ? 'D-' + dd : '오늘', md(m[0])) : ''}</section>`;
+const todoS = (c) => `<section class="glass" data-s="todo">${hd('todo', '할 일', leftN(c))}${c.todo.length ? listHtml(c.todo) : '<p class="mute">오늘 기한인 할 일이 없어요.</p>'}${ADD}</section>`;
+// 누르는 동그라미: 안 함은 빈 고리, 반만 한 것은 찬 만큼, 다 하면 채움
+const tog = (r) => { const m = String(r.st || '').match(/^(\d+)\/(\d+)$/), p = r.on ? 100 : m ? m[1] / m[2] * 100 : 0, name = r.label.split(' · ')[0];
+  return `<button type="button" class="row tog${r.on ? ' on' : ''}${r.due && !r.on ? ' due' : ''}${r.pend ? ' pend' : ''}" data-key="${esc(r.key)}" aria-pressed="${r.on}" aria-label="${esc(r.label + (r.st ? ', ' + r.st : ''))}"><span class="dial" style="--p:${p}"><span>${r.on ? '<svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg>' : m && m[1] > 0 ? `${m[1]}/${m[2]}` : ''}</span></span><b>${esc(name)}</b><small>${r.on ? '' : r.st && r.st !== '루틴' && !(m && m[1] > 0) ? (m ? (m[2] > 1 ? m[2] + '번' : '') : esc(r.st)) : ''}</small></button>`; };
+const togs = (rows) => `<div class="togs">${rows.map(tog).join('')}</div>`;
+const pillS = (c) => `<section class="glass" data-s="pill">${hd('pill', '약', cnt(c.pill))}${togs(c.pill)}</section>`;
+const skinS = (c) => `<section class="glass" data-s="skin">${hd('skin', '피부', cnt(c.skin))}${c.skinHl ? `<p class="t13"><b>오늘 할 일</b> ${esc(c.skinHl)}</p>` : ''}<div class="grp">${c.skin.map(rowHtml).join('')}</div></section>`;
+const habitS = (c) => `<section class="glass" data-s="habit">${hd('habit', '습관', cnt(c.habit))}${c.habit.length ? togs(c.habit) : '<p class="mute">오늘 할 습관·루틴이 없어요.</p>'}</section>`;
+const waterS = (c) => `<section class="glass" data-s="water">${hd('water', '물', `<span class="r num">${c.water}/8잔</span>`)}<span class="wbar">${[...Array(8)].map((_, i) => `<button type="button" class="${i < c.water ? 'on' : ''}" data-wset="${i + 1 === c.water ? i : i + 1}" aria-label="물 ${i + 1}잔"></button>`).join('')}</span></section>`;
+const moneyW = () => { const l = D.ledger; if (!l) return ''; const over = l.budget_left < 0;
+  return `<button type="button" class="glass wd" data-tab="money" data-s="money">${hd('money', over ? '생활비 넘음' : '남은 생활비')}<b class="big num${over ? ' over' : ''}">${man(Math.abs(l.budget_left))}</b><small class="num">${l.per_day_left > 0 ? `하루 ${man(l.per_day_left)}` : over ? '이번 달 예산보다' : ''}</small>${l.incen_enabled ? `<small class="num">인센 카드 ${man(l.incen_left)}</small>` : ''}</button>`; };
+const healthW = () => { const h = X.health?.data, n = h ? healthNow(h) : null, ph = X.health?.err ? '못 읽음' : '…', sl = n && n.sleep !== '기록 없음';
+  return `<button type="button" class="glass wd" data-tab="health" data-s="health">${hd('health', sl ? '어젯밤 수면' : '걸음')}<b class="big num">${n ? (sl ? n.sleep : n.steps) : ph}</b><small class="num">${n ? (sl ? n.sleepSub : n.stepsSub) : ''}</small>${sl ? `<small class="num">걸음 ${n.steps}</small>` : n ? '<small>수면 기록 없음</small>' : ''}</button>`; };
+// 오늘 체크 고리
+function ringW(c) { const all = [...c.pill.filter((r) => !r.rest), ...c.skin, ...c.habit], d = all.filter((r) => r.on).length, p = all.length ? d / all.length * 100 : 0;
+  return `<section class="glass wd ringw" data-s="pill"><span class="dial xl" style="--p:${p}"><span class="num"><b>${d}</b>/${all.length}</span></span><span><b class="wt">오늘 체크</b><small>${d === all.length ? '다 했어요' : `${all.length - d}개 남음`}</small></span></section>`; }
+function todoW(c) { const l = c.todo.filter((r) => !r.on), late = l.filter((r) => r.due).length;
+  return `<section class="glass wd" data-s="todo">${hd('todo', '할 일')}<b class="big num">${l.length}개</b><small class="${late ? 'warn' : ''}">${late ? `기한 지난 것 ${late}개` : l.length ? esc(l[0].label) : '다 했어요'}</small></section>`; }
+const mileW = () => { const m = D.mile; if (!m) return ''; const dd = dayDiff(m[0], D.day); return `<button type="button" class="glass wd" data-tab="cal" data-s="day">${hd('day', '다음 큰 날짜')}<b class="big num">${dd ? 'D-' + dd : '오늘'}</b><small>${esc(m[1])}</small><small class="num">${mdk(m[0])}</small></button>`; };
+// 하루 한 줄: 지금 할 것과 하루 막대
+function nextW() {
+  const nm = nowMin(), ev = (D.cal?.today || []).filter((e) => !e.allDay).map((e) => ({ s: mm(e.start), e: Math.max(mm(e.end), mm(e.start) + 20), t: e.title, a: e.start, b: e.end, l: e.loc })).sort((a, b) => a.s - b.s), w = D.work, m = D.mile, dd = m ? dayDiff(m[0], D.day) : 0;
+  const wk = w.work && w.start && w.end ? { s: mm(w.start), e: mm(w.end), t: '근무', a: w.start, b: w.end } : null;
+  const cur = ev.find((e) => e.s <= nm && e.e > nm), nx = ev.find((e) => e.s > nm), wn = wk && wk.s > nm && (!nx || wk.s <= nx.s) ? wk : null, wc = wk && wk.s <= nm && wk.e > nm ? wk : null, x = cur || wn || nx || wc;
+  const from = Math.floor(Math.min(540, nm, ...(wk ? [wk.s] : []), ...ev.map((e) => e.s)) / 60) * 60, to = Math.max(1440, nm, ...ev.map((e) => e.e)), y = (n) => (n - from) / (to - from) * 100;
+  const seg = (e, c) => `<i class="${c}${e.e <= nm ? ' past' : ''}" style="left:${y(e.s)}%;width:${y(e.e) - y(e.s)}%"></i>`;
+  return `<button type="button" class="glass wd wide" data-tab="cal" data-s="day">${hd('day', x && x.s <= nm ? '지금' : '다음', m ? `<span class="r num">${esc(m[1])} ${dd ? 'D-' + dd : '오늘'}</span>` : '')}<span class="nx"><b class="big">${x ? esc(x.t) : '남은 일정이 없어요'}</b>${x ? `<b class="in num">${x.s <= nm ? `${x.b}까지` : `${span(x.s - nm)} 뒤`}</b>` : ''}</span><small class="num">${x ? `${x.a}~${x.b}${x.l ? ' · ' + esc(x.l) : ''}` : `내일 ${esc(tomorrowTxt())}`}</small>
+    <span class="daybar" aria-hidden="true">${wk ? seg(wk, 'w') : ''}${ev.map((e) => seg(e, 'e')).join('')}<u style="left:${y(nm)}%"></u></span><span class="dayx num" aria-hidden="true">${[...new Set([from, 720, 1080, 1440])].filter((n) => n >= from && (n === from || n - from > 100)).map((n) => `<span style="left:${y(n)}%">${n === 1440 ? 24 : n / 60}시</span>`).join('')}</span></button>`;
 }
-function flowHtml() { const c = checks(); ALL = c; return `<div class="flowg">${flowDay()}<div class="col">${todoS(c)}${pillS(c)}${skinS(c)}${habitS(c)}</div><div class="col">${numsHtml()}${briefHtml()}</div></div>`; }
-const dayList = () => `<section class="glass" data-s="day" id="sec-today"><h2>하루<span class="r">${esc(nowNext())}</span></h2>${dayHtml()}<p class="tmrw"><span>내일</span> ${esc(tomorrowTxt())}</p></section>`;
-function flowPhone() { const c = checks(); ALL = c; const b = briefHtml(), f = phase() === 'brief'; return (f ? b : '') + dayList() + todoS(c) + pillS(c) + skinS(c) + habitS(c) + numsHtml() + (f ? '' : b); }
-function boardHtml() { const c = checks(); ALL = c; return `${numsHtml()}<div class="bdg3"><div class="col">${dayList()}${todoS(c)}</div><div class="col">${pillS(c)}${skinS(c)}${habitS(c)}</div><div class="col">${briefHtml()}</div></div>`; }
-function boardPhone() { const c = checks(); ALL = c; const b = briefHtml(), f = phase() === 'brief'; return (f ? b : '') + dayList() + pillS(c) + skinS(c) + habitS(c) + todoS(c) + numsHtml() + (f ? '' : b); }
-// 넓은 화면의 오늘
-function deskHtml() {
-  const c = checks(); ALL = c; const left = c.todo.filter((r) => !r.on).length;
-  return stripHtml() + `<div class="g three"><div class="col"><section class="glass scr" data-s="day"><h2>하루<span class="r">내일 ${esc(tomorrowTxt())}</span></h2>${dayHtml()}</section>
-    <section class="glass fill" data-s="todo"><h2>할 일<span class="r num">${left ? left + '개 남음' : ''}</span></h2>${c.todo.length ? listHtml(c.todo) : '<p class="mute">오늘 기한인 할 일이 없어요.</p>'}${ADD}</section></div>
-  <div class="col"><section class="glass scr" data-s="pill"><h2>약과 피부${cnt([...c.pill, ...c.skin])}</h2>${c.skinHl ? `<p class="t13"><b>오늘 할 일</b> ${esc(c.skinHl)}</p>` : ''}<div class="grp">${[...c.pill, ...c.skin].map(rowHtml).join('')}</div></section>
-    <section class="glass fill" data-s="habit"><h2>습관${cnt(c.habit)}</h2>${c.habit.length ? `<div class="grp">${c.habit.map(rowHtml).join('')}</div>` : '<p class="mute">오늘 할 습관·루틴이 없어요.</p>'}${waterHtml(c.water)}</section></div>
-  <div class="col">${briefHtml()}</div></div>`;
-}
+const dayList = () => `<section class="glass" data-s="day" id="sec-today">${hd('day', '하루')}${dayHtml()}<p class="tmrw"><span>내일</span> ${esc(tomorrowTxt())}</p></section>`;
+function phoneHtml() { const c = checks(); ALL = c; const b = briefHtml(), p = phase(), n = p === 'night';
+  return (n ? `<section class="glass" id="sec-night"><p class="lead">회고할 시간이에요</p><p class="mute">오늘 하루는 듀엣에서 이어 써요.</p></section>` : '') + `<div class="wds">${nextW()}${ringW(c)}${todoW(c)}${moneyW()}${healthW()}</div>` + (p === 'brief' ? b : '') + pillS(c) + habitS(c) + waterS(c) + todoS(c) + skinS(c) + dayList() + (p === 'brief' ? '' : b); }
+// 넓은 화면
+function deskHtml() { const c = checks(); ALL = c; return `<div class="desk"><div class="col">${flowDay()}</div><div class="col"><div class="wds">${ringW(c)}${healthW()}</div>${pillS(c)}${habitS(c)}${waterS(c)}${skinS(c)}</div><div class="col"><div class="wds">${moneyW()}${mileW()}</div>${todoS(c)}${briefHtml()}</div></div>`; }
 function dayHtml() {
   const nm = nowMin(), toM = (t) => { const [a, b] = String(t || '').split(':').map(Number); return a * 60 + b; }, w = D.work, k = kstNow();
   const ev = [...(w.work ? [{ m: w.start ? toM(w.start) : -1, end: w.end ? toM(w.end) : 0, tm: w.start || '', t: '근무', s: w.end ? w.end + '까지' : '' }] : []),
@@ -364,34 +368,19 @@ function briefItem(l) {
 const one = (s) => { for (const l of lines(s)) { const t = l.replace(/^[-•]\s*/, '').split('|').map((x) => x.trim()).find((x) => x && !/^https?:\/\//.test(x)); if (t) return t; } return ''; };
 function briefHtml() {
   const b = D.brief;
-  if (!b) return `<section class="glass" id="sec-brief"><h2>아침 브리핑</h2><p class="mute">오늘 브리핑이 아직 없어요. 근무일엔 출근 준비 전에, 휴무일엔 오전에 와요.</p></section>`;
+  if (!b) return `<section class="glass" id="sec-brief" data-s="brief"><h2>${ic('brief')}아침 브리핑</h2><p class="mute">오늘 브리핑이 아직 없어요. 근무일엔 출근 준비 전에, 휴무일엔 오전에 와요.</p></section>`;
   const mind = D.mind ? `<div class="rt"><b>어제 정한 마음가짐</b><div class="prose">${esc(unesc(D.mind))}</div></div>` : '';
   const F = [['지금 챙길 것', '챙길 것'], ['날씨', '날씨'], ['응원', '응원'], ['개인 요약', '개인'], ['중요 메일', '메일'], ['주요 뉴스 요약', '뉴스'], ['뉴스', '뉴스 자세히'], ['금융 이슈 요약', '금융'], ['금융', '금융 자세히'], ['이번 주 앞', '이번 주'], ['알아만 둘 것', '알아 둘 것']];
   // 요약 칸이 있으면 자세히 칸은 요약 칸 펼침 안에 붙여요
   const pair = { '주요 뉴스 요약': '뉴스', '금융 이슈 요약': '금융' };
   const rows = F.filter(([k]) => !Object.values(pair).includes(k) || !b[Object.keys(pair).find((x) => pair[x] === k)]).filter(([k]) => String(b[k] || '').trim());
-  return `<section class="glass fill" id="sec-brief" data-s="brief"><h2>아침 브리핑<a class="r t13 mute" href="${esc(b.url)}" target="_blank" rel="noopener">노션</a></h2>${mind}` +
+  return `<section class="glass fill" id="sec-brief" data-s="brief"><h2>${ic('brief')}아침 브리핑<a class="r t13 mute" href="${esc(b.url)}" target="_blank" rel="noopener">노션</a></h2>${mind}` +
     rows.map(([k, lab]) => { const more = pair[k] ? lines(b[pair[k]]) : []; const ls = lines(b[k]);
       return `<details class="bf" data-k="b${esc(k)}"><summary><span class="k">${esc(lab)}</span><span class="one">${esc(one(b[k]))}</span><span class="chev" aria-hidden="true">›</span></summary><div class="full">${ls.map(briefItem).join('')}${more.length ? '<p class="src">자세히</p>' + more.map(briefItem).join('') : ''}</div></details>`; }).join('') + `</section>`;
 }
 function tomorrowTxt() {
   const w = D.tomorrow.work, c = D.cal?.tomorrow, f = c?.find((e) => !e.allDay) || c?.[0], t = f ? (f.allDay ? f.title : `${f.start} ${f.title}`) : '';
   return w.work ? `${w.start ? w.start + ' ' : ''}근무${t ? ' · ' + t : ''}` : t || '일정 없음';
-}
-function calHtml() {
-  const c = D.cal, out = [];
-  const nm = nowMin(), toM = (t) => { const [a, b] = String(t || '').split(':').map(Number); return a * 60 + b; };
-  const evs = [];
-  if (D.work.work) evs.push({ s: D.work.start || '00:00', h: `<div class="ev work${D.work.end && toM(D.work.end) <= nm ? ' past' : ''}"><span class="tm num">${esc(D.work.start || '')}${D.work.end ? '~' + esc(D.work.end) : ''}</span><span>근무${D.work.note ? ` <span class="mute t13">${esc(D.work.note)}</span>` : ''}</span></div>` });
-  if (c) { for (const e of c.today) evs.push({ s: e.allDay ? '00:00' : e.start, h: `<div class="ev${!e.allDay && toM(e.end) <= nm ? ' past' : ''}"><span class="tm num">${e.allDay ? '종일' : esc(e.start + '~' + e.end)}</span><span>${esc(e.title)}${e.loc ? ` <span class="mute t13">${esc(e.loc)}</span>` : ''}</span></div>` }); }
-  evs.sort((a, b) => a.s.localeCompare(b.s)); out.push('<div class="tl">' + evs.map((x) => x.h).join(''));
-  out.push(`<div class="ev tmr"><span class="tm">내일 ${WD[(D.wd + 1) % 7]}</span><span class="mute">${esc(tomorrowTxt())}</span></div></div>`);
-  if (!c) out.push(`<p class="t13 mute">캘린더가 아직 연결되지 않아 근무 요일만 보여요. 설정에서 연결할 수 있어요.</p>`);
-  return out.join('');
-}
-function ledgerHtml() {
-  const l = D.ledger; if (!l) return '';
-  return `<a class="money" href="${LEDGER}" target="_blank" rel="noopener">${l.budget_left < 0 ? `<div class="over"><small>변동비 예산 초과</small><b class="num">${man(-l.budget_left)}</b><em>이번 달 넘은 금액</em></div>` : `<div><small>남은 변동비</small><b class="num">${man(l.budget_left)}</b>${l.per_day_left > 0 ? `<em class="num">하루 ${man(l.per_day_left)}</em>` : ''}</div>`}${l.incen_enabled ? `<div><small>인센 잔액</small><b class="num">${man(l.incen_left)}</b></div>` : ''}</a>`;
 }
 // 체크 항목 한 곳에서 만들기 (오늘·밤 화면 같이 씀)
 function checks() {
@@ -417,40 +406,9 @@ function listHtml(rows, folded) {
   const left = rows.filter((r) => !r.on || stay(r)), done = rows.filter((r) => r.on && !stay(r));
   return `<div class="grp">${left.map(rowHtml).join('')}</div>` + (done.length ? `<details class="done" data-k="d${esc(done[0].key.split(':')[0])}"${folded === false ? ' open' : ''}><summary>끝낸 것 ${done.length}개</summary><div class="grp">${done.map(rowHtml).join('')}</div></details>` : '');
 }
-function waterHtml(n) { return `<div class="water"><span class="t"><b>물</b> <span class="mute num">${n}/8잔</span></span><span class="wbar">${[...Array(8)].map((_, i) => `<button type="button" class="${i < n ? 'on' : ''}" data-wset="${i + 1 === n ? i : i + 1}" aria-label="물 ${i + 1}잔"></button>`).join('')}</span><button type="button" class="btn" data-water="-1" aria-label="물 한 잔 빼기"${n ? '' : ' disabled'}>−</button><button type="button" class="btn pri" data-water="1" aria-label="물 한 잔 더하기"${n >= 8 ? ' disabled' : ''}>+1</button></div>`; }
-function todayHtml() {
-  const c = checks(); ALL = c;
-  const todoLeft = c.todo.filter((r) => !r.on).length;
-  return `<section class="glass" id="sec-today"><h2>일정</h2>${calHtml()}${ledgerHtml()}</section>
-  <section class="glass"><h2>할 일<span class="r num">${todoLeft ? todoLeft + '개 남음' : ''}</span></h2>${c.todo.length ? listHtml(c.todo) : '<p class="mute">오늘 기한인 할 일이 없어요. </p>'}${ADD}</section>
-  <section class="glass"><h2>약·영양제${cnt(c.pill)}</h2>${listHtml(c.pill, false)}<p class="t13 mute">한약은 두 번 눌러요. 다 먹은 뒤 누르면 한 번 취소돼요.</p></section>
-  <section class="glass"><h2>피부${cnt(c.skin)}</h2>${c.skinHl ? `<p class="t13"><b>오늘 할 일</b> ${esc(c.skinHl)}</p>` : ''}${listHtml(c.skin, false)}</section>
-  <section class="glass"><h2>습관·루틴${cnt(c.habit)}</h2>${c.habit.length ? listHtml(c.habit) : '<p class="mute">오늘 할 습관·루틴이 없어요.</p>'}${waterHtml(c.water)}</section>`;
-}
 let ALL = null;
 let lockMsg = '';
 const cnt = (rows) => rows.length ? `<span class="r num">${rows.filter((r) => r.on).length}/${rows.length}</span>` : '';
-// 맨 위 '지금' 카드: 시간대별 한 줄 결론 + 오늘 체크 진행 + 바로 누를 것
-function nowHtml(c) {
-  const all = [...c.pill.filter((r) => !r.rest), ...c.skin, ...c.habit], done = all.filter((r) => r.on).length;
-  const nm = nowMin(), toM = (t) => { const [a, b] = String(t || '').split(':').map(Number); return a * 60 + b; };
-  const next = (D.cal?.today || []).filter((e) => !e.allDay && toM(e.start) > nm)[0];
-  const todo = c.todo.filter((r) => !r.on), late = todo.filter((r) => r.due).length;
-  const p = phase(); let eye = '지금', lead = '';
-  if (p === 'brief' && D.brief) { eye = '오늘 먼저'; lead = one(D.brief['지금 챙길 것']) || one(D.brief['개인 요약']); }
-  if (!lead) lead = next ? `${next.start} ${next.title}` : todo.length ? `할 일 ${todo.length}개${late ? `, 기한 지난 것 ${late}개` : ''}` : all.length - done ? `체크 ${all.length - done}개 남았어요` : '오늘 체크는 다 했어요';
-  if (next && lead.indexOf(next.title) < 0) eye += ` · 다음 ${next.start} ${next.title}`;
-  const quick = [...c.pill, ...c.skin].filter((r) => !r.on && (r.due || r.key.startsWith('h:'))).slice(0, 3);
-  const pct = all.length ? Math.round(done / all.length * 100) : 0;
-  return `<section class="glass now"><p class="eyebrow">${esc(eye)}</p><p class="lead">${esc(lead)}</p>
-  <div class="prog"><span class="bar"><i style="width:${pct}%"></i></span><span class="num">체크 ${done}/${all.length}</span></div>
-  ${quick.length ? `<div class="chips">${quick.map((r) => `<button type="button" class="chip" data-key="${esc(r.key)}"><span class="ck" aria-hidden="true" style="flex:0 0 16px;height:16px"></span><b>${esc(r.label.split(' · ')[0])}</b>${r.st ? `<span class="mute num">${r.st}</span>` : ''}</button>`).join('')}</div>` : ''}</section>`;
-}
-function nightHtml() {
-  const c = checks(); const left = [...c.pill.filter((r) => !r.on && r.due), ...c.skin.filter((r) => !r.on), ...c.habit.filter((r) => !r.on)];
-  return `<section class="glass night-card" id="sec-night"><h2>밤</h2><p class="lead">회고할 시간이에요</p><p class="mute">오늘 하루는 듀엣에서 이어 써요.</p>
-  ${left.length ? `<p class="sub">아직 안 한 것 ${left.length}개</p><div class="grp">${left.map(rowHtml).join('')}</div>` : '<p class="sub">오늘 체크는 다 했어요</p>'}</section>`;
-}
 function renderAlerts(main) {
   const a = D?.alerts || [];
   localStorage.setItem('bp-seen', a[0]?.created_at || localStorage.getItem('bp-seen') || '');

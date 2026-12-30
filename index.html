@@ -168,7 +168,7 @@ ol.how li{margin:4px 0}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<link rel="stylesheet" href="dash.css?v=2">
+<link rel="stylesheet" href="dash.css?v=3">
 </head>
 <body>
 <div class="app">
@@ -292,7 +292,7 @@ const mm = (t) => { const [a, b] = String(t || '').split(':').map(Number); retur
 const span = (n) => n >= 60 ? `${Math.floor(n / 60)}시간${n % 60 ? ' ' + n % 60 + '분' : ''}` : n + '분';
 const hhmm = (n) => `${String(Math.floor(n / 60) % 24).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`;
 function nowNext() { const nm = nowMin(), ev = (D.cal?.today || []).filter((e) => !e.allDay), cur = ev.find((e) => mm(e.start) <= nm && mm(e.end) > nm), nx = ev.filter((e) => mm(e.start) > nm).sort((a, b) => mm(a.start) - mm(b.start))[0];
-  return cur ? `${cur.title}, ${cur.end}까지` : nx ? `${nx.title}까지 ${span(mm(nx.start) - nm)}` : '남은 일정이 없어요'; }
+  return cur ? `${cur.end}까지 ${cur.title}` : nx ? `${span(mm(nx.start) - nm)} 뒤 ${nx.title}` : '남은 일정이 없어요'; }
 // 시간 비례 하루: 시각이 곧 위치라 빈 시간이 보임
 function flowDay() {
   const nm = nowMin(), w = D.work, all = (D.cal?.today || []), ev = all.filter((e) => !e.allDay).map((e) => ({ s: mm(e.start), e: Math.max(mm(e.end), mm(e.start) + 30), t: e.title, l: e.loc, a: e.start, b: e.end })).sort((a, b) => a.s - b.s);

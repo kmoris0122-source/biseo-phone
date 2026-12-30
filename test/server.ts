@@ -78,7 +78,7 @@ async function rest(u: URL, init: any) {
 const z = (n: number, hm: string) => new RD(`${day(n)}T${hm}:00+09:00`).toISOString().replace(/[-:]|\.000/g, ""), dd = (n: number) => day(n).replace(/-/g, "");
 const V = (s: string) => `BEGIN:VEVENT\r\nUID:${++seq}@t\r\n${s}\r\nEND:VEVENT\r\n`;
 const ICS: Record<string, string> = {
-  "/a.ics": V(`DTSTART:${z(0, "10:00")}\r\nDTEND:${z(0, "11:00")}\r\nSUMMARY:청소와 장보기`) + V(`DTSTART:${z(0, "15:00")}\r\nDTEND:${z(0, "16:00")}\r\nSUMMARY:치과`) + V(`DTSTART:${z(0, "19:00")}\r\nDTEND:${z(0, "21:00")}\r\nSUMMARY:저녁 약속\r\nLOCATION:예시 식당`) + V(`DTSTART:${z(0, "21:30")}\r\nDTEND:${z(0, "22:00")}\r\nSUMMARY:통화`)
+  "/a.ics": V(`DTSTART:${z(0, "10:00")}\r\nDTEND:${z(0, "11:00")}\r\nSUMMARY:청소와 장보기`) + V(`DTSTART:${z(0, "15:00")}\r\nDTEND:${z(0, "16:00")}\r\nSUMMARY:${LONG ? "이름이 긴 모임(예시 하나, 예시 둘) 저녁 약속" : "치과"}`) + V(`DTSTART:${z(0, "19:00")}\r\nDTEND:${z(0, "21:00")}\r\nSUMMARY:저녁 약속\r\nLOCATION:예시 식당`) + V(`DTSTART:${z(0, "21:30")}\r\nDTEND:${z(0, "22:00")}\r\nSUMMARY:통화`)
     + V(`DTSTART;VALUE=DATE:${dd(3)}\r\nDTEND;VALUE=DATE:${dd(5)}\r\nSUMMARY:가족 여행`) + V(`DTSTART:20260105T100000Z\r\nDTEND:20260105T110000Z\r\nRRULE:FREQ=WEEKLY;BYDAY=TU\r\nSUMMARY:화요 모임`) + V(`DTSTART:${z(35, "12:00")}\r\nDTEND:${z(35, "13:00")}\r\nSUMMARY:다음 달 점심`),
   "/w.ics": V(`DTSTART;VALUE=DATE:${dd(1)}\r\nDTEND;VALUE=DATE:${dd(2)}\r\nSUMMARY:연차 휴무`),
 };

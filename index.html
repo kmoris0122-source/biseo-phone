@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1b2440">
+<meta name="theme-color" content="#8dbdf5" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#163966" media="(prefers-color-scheme:dark)">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -21,11 +22,6 @@
   --fs:16px;--r:20px;--rb:10px;
   font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","SF Pro Text",system-ui,sans-serif;
 }
-@media (prefers-color-scheme:dark){:root{--bg:#121418;--fg:#ecedf0;--mute:#a3a7b1;--line:#2a2e37;--band:#0b1020;--accent:#7fa3ff;--accent-bg:#151f3a;--ok:#6fd39b;--warn:#ff9a73;
-  --glass:rgba(30,34,44,.58);--glass-line:rgba(255,255,255,.10);--glass-top:rgba(255,255,255,.18);--glass-in:rgba(255,255,255,.06);--shadow:rgba(0,0,0,.25);--hov:rgba(255,255,255,.05);--blob1:rgba(127,163,255,.18);--blob2:rgba(255,181,77,.10);--blob3:rgba(0,0,0,.2)}}
-/* 밤 22시 뒤: 어두운 남색, 조용하게 */
-html.night{--bg:#0b1020;--fg:#e4e8f2;--mute:#9aa3b8;--line:#232b42;--accent:#9fb8ff;--accent-bg:#17213d;--ok:#7fd3a4;--warn:#ffb08f;
-  --glass:rgba(23,30,52,.62);--glass-line:rgba(255,255,255,.08);--glass-top:rgba(255,255,255,.14);--glass-in:rgba(255,255,255,.05);--shadow:rgba(0,0,0,.3);--hov:rgba(255,255,255,.04);--blob1:rgba(70,100,190,.16);--blob2:rgba(0,0,0,0);--blob3:rgba(0,0,0,0)}
 *{box-sizing:border-box}
 html{background:var(--bg)}body{background:transparent;position:relative;z-index:0}
 html,body{margin:0;color:var(--fg);font-size:var(--fs);line-height:1.5;-webkit-text-size-adjust:100%}
@@ -156,28 +152,6 @@ html.night .btn.pri{color:#0b1020}
 .stale{color:var(--warn)}
 
 .chip .ck{flex:0 0 18px;width:18px;height:18px;margin:0;border-width:1.5px}
-/* ---- 테마 시안 ---- */
-/* A 하늘 유리: 시간대 하늘이 위에서 풀려 내려오고 카드는 흰 유리 */
-html[data-theme=A] body::before{inset:0 0 auto 0;height:360px;background:var(--sky);-webkit-mask:linear-gradient(#000 40%,transparent);mask:linear-gradient(#000 40%,transparent)}
-html[data-theme=A]{--sky:linear-gradient(180deg,#6f9fe0 0%,#a9c8f0 45%,#f3e6d8 100%)}
-html[data-theme=A][data-sky=morning]{--sky:linear-gradient(180deg,#7da2d8 0%,#c3cfe6 45%,#f6d9c4 100%)}
-html[data-theme=A][data-sky=eve]{--sky:linear-gradient(180deg,#34477a 0%,#8a6f93 45%,#f0a97a 100%)}
-html[data-theme=A] header h1,html[data-theme=A] header h1 small{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.18)}
-@media (prefers-color-scheme:light){html[data-theme=A]:not(.night) .glass{--glass:rgba(255,255,255,.72)}}
-html[data-theme=A][data-sky=night]{--sky:linear-gradient(180deg,#1a2550 0%,#141c3a 55%,#0b1020 100%)}
-@media (prefers-color-scheme:dark){html[data-theme=A]{--sky:linear-gradient(180deg,#1b2a52 0%,#24335e 50%,#121418 100%)}}
-/* B 남색 유리: 늘 어두운 남색 바탕 + 옅은 흰빛 유리(회고 마무리 카드 결) */
-html[data-theme=B]{--bg:#0e1426;--fg:#eef1f8;--mute:#a4acc2;--line:rgba(255,255,255,.09);--accent:#9fb8ff;--accent-bg:rgba(159,184,255,.14);--ok:#7fd3a4;--warn:#ffb08f;
-  --glass:rgba(255,255,255,.06);--glass-line:rgba(255,255,255,.10);--glass-top:rgba(255,255,255,.22);--glass-in:rgba(255,255,255,.05);--shadow:rgba(0,0,0,.35);--hov:rgba(255,255,255,.06);
-  --blob1:rgba(90,120,220,.30);--blob2:rgba(255,170,110,.10);--blob3:rgba(60,80,160,.25)}
-html[data-theme=B] .btn.pri{color:#0e1426}
-html[data-theme=B] .row.on .ck::after{border-color:#0e1426}
-/* C 깨끗한 회색: 회색 바탕 + 흰 카드, 유리·번짐 없음 */
-html[data-theme=C]{--bg:#f2f4f6;--glass:#fff;--glass-line:transparent;--glass-top:transparent;--shadow:transparent;--glass-in:#f7f8fa;--line:#eceef1}
-html[data-theme=C] body::before{display:none}
-html[data-theme=C] .glass{-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
-html[data-theme=C] .chip,html[data-theme=C] .money div{border-color:transparent}
-@media (prefers-color-scheme:dark){html[data-theme=C]{--bg:#101215;--glass:#1b1e23;--glass-in:#23262c;--line:#2a2e35}}
 /* 설정·잠금 */
 label.f{display:block;margin:12px 0 4px;font-size:13px;color:var(--mute)}
 input.in{width:100%;min-height:44px;font-size:16px;padding:8px 12px;border-radius:var(--rb);border:1px solid var(--line);background:var(--bg);color:var(--fg)}
@@ -193,75 +167,191 @@ ol.how li{margin:4px 0}
 #toast.show{opacity:1}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-@media (min-width:900px){body{padding-top:32px}}
 </style>
+<link rel="stylesheet" href="dash.css?v=2">
 </head>
 <body>
+<div class="app">
+<nav id="nav" aria-label="화면" hidden></nav>
 <div class="wrap">
   <header>
     <h1 id="hd">비서<small id="hdsub">불러오는 중이에요</small></h1>
+    <span id="tool"></span>
     <button class="hubbtn" id="hub" type="button" aria-label="허브 열기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="lb">허브</span></button>
     <button class="ib" id="goAlerts" type="button" aria-label="알림함"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="badge hide" id="bdg"></span></button>
     <button class="ib" id="goSet" type="button" aria-label="설정"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </header>
   <main id="main"></main>
 </div>
+</div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script type="module">
 import { skPlan, skPm, skTitle, SK_AM, pillState, pillList } from './skin.js?v=1';
+import { esc, won, man, WD, md, mdk, dayDiff, unesc } from './util.js?v=1';
+import { calView, moneyViewHtml, healthView, healthNow, logView } from './views.js?v=1';
 const API = 'https://cwyvuiwfrkelnmpmynzk.supabase.co/functions/v1/biseo-phone';
 const HUB = 'https://claude.ai/artifact/C48iuvsgEKmcCbvfMxhCBH';
 const LEDGER = 'https://kmoris0122-source.github.io/ledger/';
 const $ = (s, el = document) => el.querySelector(s);
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const won = (n) => (Number(n) || 0).toLocaleString('ko-KR');
-const man = (n) => { n = Number(n) || 0; const a = Math.abs(n); return (n < 0 ? '−' : '') + (a >= 10000 ? (Math.round(a / 1000) / 10).toLocaleString('ko-KR') + '만' : won(a)) + '원'; };
-const WD = ['일', '월', '화', '수', '목', '금', '토'];
 let KEY = localStorage.getItem('bp-key') || '';
 let D = null; try { D = JSON.parse(localStorage.getItem('bp-data') || 'null'); } catch { }
-let view = new URLSearchParams(location.search).get('v') || '';
+// tab: 아래(왼쪽) 메뉴의 화면. view: 오늘 안의 자리(brief·today·night)나 알림함·설정
+const TABS = [['today', '오늘', '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>'], ['cal', '달력', '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>'], ['money', '돈', '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M15 15h3"/>'], ['health', '건강', '<path d="M3 12h4l2-5 4 10 2-5h6"/>'], ['log', '기록', '<path d="M12 6c-2-1.5-5-2-8-1.5v14c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-14c-3-.5-6 0-8 1.5zM12 6v14"/>']];
+let tab = 'today', view = '';
+function setView(v) { v = v || ''; const isTab = v !== 'today' && TABS.some((t) => t[0] === v); tab = isTab ? v : 'today'; view = isTab ? '' : v; }
+setView(new URLSearchParams(location.search).get('v'));
+const wide = matchMedia('(min-width:900px)'); wide.addEventListener('change', () => render(true));
 let Q = []; try { Q = JSON.parse(localStorage.getItem('bp-queue') || '[]'); } catch { }
 
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2000); }
 async function api(path, body) {
-  const r = await fetch(API + path, { method: body ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + KEY, ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  const r = await fetch(API + path, { cache: 'no-store', method: body ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + KEY, ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
   const j = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error(j.error || ('서버 오류 ' + r.status)); e.status = r.status; throw e; } return j;
 }
 const kstNow = () => { const k = new Date(Date.now() + 9 * 36e5); return { h: k.getUTCHours(), min: k.getUTCHours() * 60 + k.getUTCMinutes() }; };
-function setNight() { const h = kstNow().h; document.documentElement.dataset.theme = new URLSearchParams(location.search).get('theme') || localStorage.getItem('bp-theme') || 'A'; document.documentElement.dataset.sky = (h >= 22 || h < 5) ? 'night' : h < 11 ? 'morning' : h < 17 ? 'day' : 'eve'; document.documentElement.classList.toggle('night', h >= 22 || h < 5); }
+function setNight() { const h = kstNow().h, n = h >= 22 || h < 5; document.documentElement.dataset.sky = n ? 'night' : h < 11 ? 'morning' : h < 17 ? 'day' : 'eve'; document.documentElement.classList.toggle('night', n); }
+// 하루 기준이 새벽 2시라 0~2시는 24~26시로 셈
+const nowMin = () => { const k = kstNow(); return k.min + (k.h < 2 ? 1440 : 0); };
 
 // ---------- 시간대별 순서 ----------
 function phase() {
   if (view) return view;
-  const m = kstNow().min, wake = D?.work?.work ? ({ 0: 470, 1: 440, 4: 440, 5: 530 }[D.wd] ?? 470) : 600;
+  const m = kstNow().min, wake = D?.wake ?? 600;
   if (m >= 21 * 60 || m < 2 * 60) return 'night';
   if (m >= Math.min(wake, 5 * 60) && m < 11 * 60) return 'brief';
   return 'today';
 }
 
 // ---------- 그리기 ----------
-function render() {
+// 다시 그려도 펼친 칸·안쪽 스크롤·쓰던 할 일은 그대로 둠
+function render(force) {
+  const box = $('#todoIn'), typing = box && document.activeElement === box && box.value;
+  if (typing && !force) { render.wait = true; return; } // 한글을 쓰는 중에 칸을 바꾸면 글자가 깨져서 미룸
+  render.wait = false;
+  const main = $('#main'), key = tab + view, same = main.dataset.at === key;
+  const open = {}, tops = {}, val = box?.value || '', foc = box && document.activeElement === box;
+  if (same) { main.querySelectorAll('details[data-k]').forEach((d) => { open[d.dataset.k] = d.open; }); main.querySelectorAll('[data-s]').forEach((e) => { tops[e.dataset.s] = e.scrollTop; }); }
+  draw(main); main.dataset.at = key;
+  if (same) { main.querySelectorAll('details[data-k]').forEach((d) => { if (d.dataset.k in open) d.open = open[d.dataset.k]; }); main.querySelectorAll('[data-s]').forEach((e) => { if (tops[e.dataset.s]) e.scrollTop = tops[e.dataset.s]; }); }
+  const nb = $('#todoIn'); if (nb && val) nb.value = val; if (nb && foc) nb.focus({ preventScroll: true });
+}
+function draw(main) {
   setNight();
-  const main = $('#main');
+  const sub = view === 'alerts' || view === 'setup';
+  $('#nav').hidden = !KEY; $('#tool').innerHTML = '';
+  $('#nav').innerHTML = TABS.map(([k, t, d]) => `<button type="button" data-tab="${k}"${!sub && tab === k ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>${t}</button>`).join('');
+  main.className = sub || !KEY ? 'narrow' : ''; document.documentElement.dataset.scr = sub ? 'sub' : tab;
   if (!KEY) return renderLock(main);
-  if (view === 'alerts' || view === 'setup') $('#hd').innerHTML = view === 'alerts' ? '알림함<small>지난 7일</small>' : '설정<small>알림·연결</small>';
+  const unread = (D?.alerts || []).filter((a) => a.created_at > (localStorage.getItem('bp-seen') || '')).length;
+  $('#bdg').textContent = unread; $('#bdg').classList.toggle('hide', !unread);
+  if (sub) $('#hd').innerHTML = view === 'alerts' ? '알림함<small>지난 7일</small>' : '설정<small>알림·연결</small>';
   if (view === 'alerts') return renderAlerts(main);
   if (view === 'setup') return renderSetup(main);
-  if (!D) { main.innerHTML = `<section class="glass">${'<div class="skel"></div>'.repeat(5)}</section>`; return; }
+  if (tab !== 'today') return renderTab(main);
+  if (!D) { main.innerHTML = skel(5); return; }
   const d = D, wdk = WD[d.wd], [y, m, dd] = d.day.split('-').map(Number);
   const w = d.work.work ? `근무 ${d.work.start || ''}${d.work.end ? '~' + d.work.end : ''}` : (d.work.note ? `휴무 · ${d.work.note}` : '휴무일');
   const at = Number(localStorage.getItem('bp-at') || 0), old = at && Date.now() - at > 30 * 60e3;
-  const atTxt = old ? (() => { const k = new Date(at + 9 * 36e5); return ` · <span class="stale">${k.getUTCMonth() + 1}/${k.getUTCDate()} ${String(k.getUTCHours()).padStart(2, '0')}:${String(k.getUTCMinutes()).padStart(2, '0')}에 읽은 화면</span>`; })() : '';
+  const atTxt = old ? ` · <span class="stale">${stamp(at)}에 읽은 화면</span>` : '';
   $('#hd').innerHTML = `${m}월 ${dd}일 ${wdk}요일<small>${esc(w)}${atTxt}</small>`;
-  const unread = (d.alerts || []).filter((a) => a.created_at > (localStorage.getItem('bp-seen') || '')).length;
-  $('#bdg').textContent = unread; $('#bdg').classList.toggle('hide', !unread);
-  const p = phase(), parts = { brief: briefHtml(), today: todayHtml(), night: nightHtml() };
-  const order = p === 'brief' ? ['brief', 'today'] : p === 'night' ? ['night', 'today', 'brief'] : ['today', 'brief'];
-  const errs = (d.errs || []).filter((e) => !/^일정: .*없/.test(e));
-  main.innerHTML = (errs.length ? `<section class="glass err">${errs.map(esc).join('<br>')}</section>` : '') + (p === 'night' ? '' : nowHtml(checks())) + order.map((k) => parts[k]).join('');
-  if (view === 'today' || view === 'brief' || view === 'night') $('#sec-' + view)?.scrollIntoView({ block: 'start' });
+  const errs = [...(d.errs || []), ...(X.health?.err ? ['건강 기록: ' + X.health.err] : [])].filter((e) => !/^일정: .*없/.test(e));
+  const errBox = errs.length ? `<section class="glass err">${errs.map(esc).join('<br>')}</section>` : '';
+  if (wide.matches) { main.innerHTML = errBox + deskHtml(); return; }
+  { main.innerHTML = errBox + phoneHtml(); if (view && draw.jump !== view) $('#sec-' + view)?.scrollIntoView({ block: 'start' }); draw.jump = view; }
 }
-const unesc = (s) => String(s || '').replace(/\\([|~*_`#>\[\]()-])/g, '$1');
+const skel = (n) => `<section class="glass" aria-busy="true">${'<div class="skel"></div>'.repeat(n)}</section>`;
+const stamp = (t) => { const k = new Date(t + 9 * 36e5); return `${k.getUTCMonth() + 1}/${k.getUTCDate()} ${String(k.getUTCHours()).padStart(2, '0')}:${String(k.getUTCMinutes()).padStart(2, '0')}`; };
+
+// ---------- 달력·돈·건강·기록: 열 때마다 읽고 이 화면에만 둠(기기에 저장하지 않음) ----------
+const X = {}, SEL = { cal: '', money: '', day: '' };
+const thisMonth = () => new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 7); // 하루 기준 새벽 2시
+const slot = (t) => t === 'cal' || t === 'money' ? t + (SEL[t] ||= thisMonth()) : t;
+async function loadTab(t, force) {
+  const k = slot(t), c = X[k]; if (!KEY || c?.busy || (!force && c?.at && Date.now() - c.at < 60e3)) return;
+  const n = X[k] = { ...c, busy: true, err: '' };
+  try { n.data = await api({ cal: '/month?m=' + SEL.cal, money: '/money?m=' + SEL.money, health: '/health', log: '/log' }[t]); n.at = Date.now(); }
+  catch (e) { n.err = e.status === 404 ? '서버가 아직 옛 버전이에요' : navigator.onLine ? e.message : '인터넷이 연결되지 않았어요'; if (e.status === 401) return badKey(); }
+  finally { n.busy = false; }
+  if (X[k] === n && !view && (tab === 'today' ? t === 'health' : slot(tab) === k)) render();
+}
+function badKey() { localStorage.removeItem('bp-key'); KEY = ''; clearX(); lockMsg = '열쇠가 맞지 않아요. 새 열쇠를 넣어 주세요'; render(true); }
+function clearX() { for (const k of Object.keys(X)) delete X[k]; }
+function renderTab(main) {
+  const c = X[slot(tab)], name = TABS.find((t) => t[0] === tab)[1];
+  if (!c?.data) {
+    $('#hd').innerHTML = `${name}<small>${c?.err ? '못 읽었어요' : '불러오는 중이에요'}</small>`;
+    main.innerHTML = c?.err ? `<section class="glass"><p class="err">불러오지 못했어요: ${esc(c.err)}</p><button type="button" class="btn pri" data-retry>다시 시도</button></section>` : skel(6); return;
+  }
+  const v = tab === 'cal' ? calView(c.data, SEL.day) : tab === 'money' ? moneyViewHtml(c.data, thisMonth(), LEDGER) : tab === 'health' ? healthView(c.data) : logView(c.data);
+  $('#hd').innerHTML = `${esc(v.title)}<small>${v.sub}${c.err ? ` · <span class="stale">${stamp(c.at)}에 읽은 화면</span>` : ''}</small>`;
+  if (v.tool && wide.matches) $('#tool').innerHTML = v.tool;
+  main.innerHTML = (v.tool && !wide.matches ? v.tool : '') + v.html;
+}
+// ---------- 오늘 화면 조각 ----------
+const mm = (t) => { const [a, b] = String(t || '').split(':').map(Number); return a * 60 + b; };
+const span = (n) => n >= 60 ? `${Math.floor(n / 60)}시간${n % 60 ? ' ' + n % 60 + '분' : ''}` : n + '분';
+const hhmm = (n) => `${String(Math.floor(n / 60) % 24).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`;
+function nowNext() { const nm = nowMin(), ev = (D.cal?.today || []).filter((e) => !e.allDay), cur = ev.find((e) => mm(e.start) <= nm && mm(e.end) > nm), nx = ev.filter((e) => mm(e.start) > nm).sort((a, b) => mm(a.start) - mm(b.start))[0];
+  return cur ? `${cur.title}, ${cur.end}까지` : nx ? `${nx.title}까지 ${span(mm(nx.start) - nm)}` : '남은 일정이 없어요'; }
+// 시간 비례 하루: 시각이 곧 위치라 빈 시간이 보임
+function flowDay() {
+  const nm = nowMin(), w = D.work, all = (D.cal?.today || []), ev = all.filter((e) => !e.allDay).map((e) => ({ s: mm(e.start), e: Math.max(mm(e.end), mm(e.start) + 30), t: e.title, l: e.loc, a: e.start, b: e.end })).sort((a, b) => a.s - b.s);
+  const st = [...ev.map((e) => e.s), w.work && w.start ? mm(w.start) : 1440, 540, nm], from = Math.floor(Math.min(...st) / 60) * 60, to = Math.max(1440, Math.ceil(Math.max(nm, ...ev.map((e) => e.e)) / 60) * 60), y = (n) => ((n - from) / (to - from) * 100).toFixed(2);
+  const ends = []; for (const e of ev) { let c = ends.findIndex((x) => x <= e.s); if (c < 0) c = ends.length; ends[c] = e.e; e.c = c; } for (const e of ev) e.n = Math.max(...ev.filter((o) => o.s < e.e && o.e > e.s).map((o) => o.c)) + 1;
+  let h = ''; for (let t = Math.ceil(from / 180) * 180; t <= to; t += 180) if (Math.abs(t - nm) > 25) h += `<span class="hr num" style="top:${y(t)}%">${hhmm(t)}</span>`;
+  if (w.work && w.start && w.end) h += `<div class="wkb" style="top:${y(mm(w.start))}%;height:${(mm(w.end) - mm(w.start)) / (to - from) * 100}%"><span class="num">근무 ${w.start}~${w.end}</span></div>`;
+  h += `<div class="lane${w.work ? ' w' : ''}">` + ev.map((e) => `<div class="evb${e.e <= nm ? ' past' : ''}${e.e - e.s < 45 ? ' s' : ''}" style="top:${y(e.s)}%;height:${(e.e - e.s) / (to - from) * 100}%;left:${e.c / e.n * 100}%;width:${100 / e.n}%"><b>${esc(e.t)}</b> <span class="num">${e.a}~${e.b}</span>${e.l ? ` <span>${esc(e.l)}</span>` : ''}</div>`).join('') + '</div>';
+  h += `<div class="nowl" style="top:${y(nm)}%"><b class="num">${hhmm(nm)}</b><i></i></div>`;
+  const ad = all.filter((e) => e.allDay);
+  return `<section class="glass" data-s="day" id="sec-today">${hd('day', '하루', `<span class="r">${esc(nowNext())}</span>`)}${ad.length ? `<p class="ad">종일 ${ad.map((e) => esc(e.title)).join(', ')}</p>` : ''}<div class="flow">${h}</div><p class="tmrw"><span>내일</span> ${esc(tomorrowTxt())}</p></section>`;
+}
+// 제목 앞 그림(기능마다 색 하나)
+const IC = { day: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>', todo: '<circle cx="12" cy="12" r="8.5"/><path d="m8.5 12 2.5 2.5 4.5-5"/>', pill: '<rect x="2.5" y="8" width="19" height="8" rx="4" transform="rotate(-45 12 12)"/><path d="m9.2 9.2 5.6 5.6"/>', skin: '<path d="M12 3.5s6 6.4 6 10.8a6 6 0 0 1-12 0C6 9.9 12 3.5 12 3.500z"/>', habit: '<path d="M20 12a8 8 0 1 1-2.6-5.900M20 3.500V8h-4.5"/>', water: '<path d="M6 4h12l-1.5 16h-9zM7 11h10"/>', money: '<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10.500h18M15 15h3"/>', health: '<path d="M12 20S4 15 4 9.300A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.300C20 15 12 20 12 20z"/>', brief: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.400M18.4 5.6 17 7M7 17l-1.4 1.4"/>' };
+const ic = (k) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+const hd = (k, t, r) => `<h2>${ic(k)}${t}${r || ''}</h2>`;
+const leftN = (c) => { const n = c.todo.filter((r) => !r.on).length; return n ? `<span class="r num">${n}개 남음</span>` : ''; };
+const todoS = (c) => `<section class="glass" data-s="todo">${hd('todo', '할 일', leftN(c))}${c.todo.length ? listHtml(c.todo) : '<p class="mute">오늘 기한인 할 일이 없어요.</p>'}${ADD}</section>`;
+// 누르는 동그라미: 안 함은 빈 고리, 반만 한 것은 찬 만큼, 다 하면 채움
+const tog = (r) => { const m = String(r.st || '').match(/^(\d+)\/(\d+)$/), p = r.on ? 100 : m ? m[1] / m[2] * 100 : 0, name = r.label.split(' · ')[0];
+  return `<button type="button" class="row tog${r.on ? ' on' : ''}${r.due && !r.on ? ' due' : ''}${r.pend ? ' pend' : ''}" data-key="${esc(r.key)}" aria-pressed="${r.on}" aria-label="${esc(r.label + (r.st ? ', ' + r.st : ''))}"><span class="dial" style="--p:${p}"><span>${r.on ? '<svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg>' : m && m[1] > 0 ? `${m[1]}/${m[2]}` : ''}</span></span><b>${esc(name)}</b><small>${r.on ? '' : r.st && r.st !== '루틴' ? (m ? (m[1] > 0 || m[2] < 2 ? '' : m[2] + '번') : esc(r.st)) : r.sub || ''}</small></button>`; };
+const togs = (rows) => `<div class="togs">${rows.map(tog).join('')}</div>`;
+const pillS = (c) => `<section class="glass" data-s="pill">${hd('pill', '약', cnt(c.pill))}${togs(c.pill)}</section>`;
+const skinS = (c) => `<section class="glass" data-s="skin">${hd('skin', '피부', cnt(c.skin))}${c.skinHl ? `<p class="t13"><b>오늘 할 일</b> ${esc(c.skinHl)}</p>` : ''}<div class="grp">${c.skin.map(rowHtml).join('')}</div></section>`;
+const habitS = (c) => `<section class="glass" data-s="habit">${hd('habit', '습관', cnt(c.habit))}${c.habit.length ? togs(c.habit) : '<p class="mute">오늘 할 습관·루틴이 없어요.</p>'}</section>`;
+const waterS = (c) => `<section class="glass" data-s="water">${hd('water', '물', `<span class="r num">${c.water}/8잔</span>`)}<span class="wbar">${[...Array(8)].map((_, i) => `<button type="button" class="${i < c.water ? 'on' : ''}" data-wset="${i + 1 === c.water ? i : i + 1}" aria-label="물 ${i + 1}잔"></button>`).join('')}</span></section>`;
+const moneyW = () => { const l = D.ledger; if (!l) return ''; const over = l.budget_left < 0;
+  return `<button type="button" class="glass wd" data-tab="money" data-s="money">${hd('money', over ? '생활비 넘음' : '남은 생활비')}<b class="big num${over ? ' over' : ''}">${man(Math.abs(l.budget_left))}</b><small class="num">${l.per_day_left > 0 ? `하루 ${man(l.per_day_left)}` : over ? '이번 달 예산보다' : ''}</small>${l.incen_enabled ? `<small class="num">인센 카드 ${man(l.incen_left)}</small>` : ''}</button>`; };
+const healthW = () => { const h = X.health?.data, n = h ? healthNow(h) : null, ph = X.health?.err ? '못 읽음' : '…', sl = n && n.sleep !== '기록 없음';
+  return `<button type="button" class="glass wd" data-tab="health" data-s="health">${hd('health', sl ? '어젯밤 수면' : '걸음')}<b class="big num">${n ? (sl ? n.sleep : n.steps) : ph}</b><small class="num">${n ? (sl ? n.sleepSub : n.stepsSub) : ''}</small>${sl ? `<small class="num">걸음 ${n.steps}</small>` : n ? '<small>수면 기록 없음</small>' : ''}</button>`; };
+// 오늘 체크 고리
+function ringW(c) { const all = [...c.pill.filter((r) => !r.rest), ...c.skin, ...c.habit], d = all.filter((r) => r.on).length, p = all.length ? d / all.length * 100 : 0;
+  return `<section class="glass wd ringw" data-s="pill"><span class="dial xl" style="--p:${p}"><span class="num"><b>${d}</b>/${all.length}</span></span><span><b class="wt">오늘 체크</b><small>${d === all.length ? '다 했어요' : `${all.length - d}개 남음`}</small></span></section>`; }
+function todoW(c) { const l = c.todo.filter((r) => !r.on), late = l.filter((r) => r.due).length;
+  return `<section class="glass wd" data-s="todo">${hd('todo', '할 일')}<b class="big num">${l.length}개</b><small class="${late ? 'warn' : ''}">${late ? `기한 지난 것 ${late}개` : l.length ? esc(l[0].label) : '다 했어요'}</small></section>`; }
+const mileW = () => { const m = D.mile; if (!m) return ''; const dd = dayDiff(m[0], D.day); return `<button type="button" class="glass wd" data-tab="cal" data-s="day">${hd('day', '다음 큰 날짜')}<b class="big num">${dd ? 'D-' + dd : '오늘'}</b><small>${esc(m[1])}</small><small class="num">${mdk(m[0])}</small></button>`; };
+// 하루 한 줄: 지금 할 것과 하루 막대
+function nextW() {
+  const nm = nowMin(), ev = (D.cal?.today || []).filter((e) => !e.allDay).map((e) => ({ s: mm(e.start), e: Math.max(mm(e.end), mm(e.start) + 20), t: e.title, a: e.start, b: e.end, l: e.loc })).sort((a, b) => a.s - b.s), w = D.work, m = D.mile, dd = m ? dayDiff(m[0], D.day) : 0;
+  const wk = w.work && w.start && w.end ? { s: mm(w.start), e: mm(w.end), t: '근무', a: w.start, b: w.end } : null;
+  const cur = ev.find((e) => e.s <= nm && e.e > nm), nx = ev.find((e) => e.s > nm), wn = wk && wk.s > nm && (!nx || wk.s <= nx.s) ? wk : null, wc = wk && wk.s <= nm && wk.e > nm ? wk : null, x = cur || wn || nx || wc;
+  const from = Math.floor(Math.min(540, nm, ...(wk ? [wk.s] : []), ...ev.map((e) => e.s)) / 60) * 60, to = Math.max(1440, nm, ...ev.map((e) => e.e)), y = (n) => (n - from) / (to - from) * 100;
+  const seg = (e, c) => `<i class="${c}${e.e <= nm ? ' past' : ''}" style="left:${y(e.s)}%;width:${y(e.e) - y(e.s)}%"></i>`;
+  return `<button type="button" class="glass wd wide" data-tab="cal" data-s="day">${hd('day', x && x.s <= nm ? '지금' : '다음', m ? `<span class="r num">${esc(m[1])} ${dd ? 'D-' + dd : '오늘'}</span>` : '')}<span class="nx"><b class="big">${x ? esc(x.t) : '남은 일정이 없어요'}</b>${x ? `<b class="in num">${x.s <= nm ? `${x.b}까지` : `${span(x.s - nm)} 뒤`}</b>` : ''}</span><small class="num">${x ? `${x.a}~${x.b}${x.l ? ' · ' + esc(x.l) : ''}` : `내일 ${esc(tomorrowTxt())}`}</small>
+    <span class="daybar" aria-hidden="true">${wk ? seg(wk, 'w') : ''}${ev.map((e) => seg(e, 'e')).join('')}<u style="left:${y(nm)}%"></u></span><span class="dayx num" aria-hidden="true">${[...new Set([from, 720, 1080, 1440])].filter((n) => n >= from && (n === from || n - from > 100)).map((n) => `<span style="left:${y(n)}%">${n === 1440 ? 24 : n / 60}시</span>`).join('')}</span></button>`;
+}
+const dayList = () => `<section class="glass" data-s="day" id="sec-today">${hd('day', '하루')}${dayHtml()}<p class="tmrw"><span>내일</span> ${esc(tomorrowTxt())}</p></section>`;
+function phoneHtml() { const c = checks(); ALL = c; const b = briefHtml(), p = phase(), n = p === 'night';
+  return (n ? `<section class="glass" id="sec-night"><p class="lead">회고할 시간이에요</p><p class="mute">오늘 하루는 듀엣에서 이어 써요.</p></section>` : '') + `<div class="wds">${nextW()}${ringW(c)}${todoW(c)}${moneyW()}${healthW()}</div>` + (p === 'brief' ? b : '') + pillS(c) + habitS(c) + waterS(c) + todoS(c) + skinS(c) + dayList() + (p === 'brief' ? '' : b); }
+// 넓은 화면
+function deskHtml() { const c = checks(); ALL = c; return `<div class="desk"><div class="col">${flowDay()}</div><div class="col"><div class="wds">${ringW(c)}${healthW()}</div>${pillS(c)}${habitS(c)}${waterS(c)}${skinS(c)}</div><div class="col"><div class="wds">${moneyW()}${mileW()}</div>${todoS(c)}${briefHtml()}</div></div>`; }
+function dayHtml() {
+  const nm = nowMin(), toM = (t) => { const [a, b] = String(t || '').split(':').map(Number); return a * 60 + b; }, w = D.work, k = kstNow();
+  const ev = [...(w.work ? [{ m: w.start ? toM(w.start) : -1, end: w.end ? toM(w.end) : 0, tm: w.start || '', t: '근무', s: w.end ? w.end + '까지' : '' }] : []),
+    ...(D.cal?.today || []).map((e) => e.allDay ? { m: -1, tm: '종일', t: e.title, s: e.loc } : { m: toM(e.start), end: toM(e.end), tm: e.start, t: e.title, s: e.end + '까지' })];
+  ev.push({ m: nm, tm: `${String(k.h).padStart(2, '0')}:${String(k.min % 60).padStart(2, '0')}`, t: '지금', now: true }); ev.sort((a, b) => a.m - b.m);
+  return ev.map((e, i) => `<div class="ln num${i ? '' : ' first'}${i === ev.length - 1 ? ' end' : ''}${e.now ? ' cur' : e.end && e.end <= nm ? ' past' : ''}"><span>${esc(e.tm)}</span><i></i><span>${esc(e.t)}</span><span class="t13 mute">${esc(e.s || '')}</span></div>`).join('') + (D.cal ? '' : '<p class="t13 mute">캘린더가 아직 연결되지 않아 근무 요일만 보여요.</p>');
+}
+const ADD = '<form class="add" id="todoF"><input id="todoIn" aria-label="할 일 넣기" placeholder="할 일 한 줄 넣기" maxlength="200" autocomplete="off" enterkeyhint="done"><button type="submit">넣기</button></form>';
 function lines(s) { return unesc(s).split('\n').map((x) => x.trim()).filter((x) => x && !/^[-•|\s]*$/.test(x)); }
 function briefItem(l) {
   const t = l.replace(/^[-•]\s*/, ''); const p = t.split('|').map((x) => x.trim());
@@ -272,31 +362,19 @@ function briefItem(l) {
 const one = (s) => { for (const l of lines(s)) { const t = l.replace(/^[-•]\s*/, '').split('|').map((x) => x.trim()).find((x) => x && !/^https?:\/\//.test(x)); if (t) return t; } return ''; };
 function briefHtml() {
   const b = D.brief;
-  if (!b) return `<section class="glass" id="sec-brief"><h2>아침 브리핑</h2><p class="mute">오늘 브리핑이 아직 없어요. 근무일엔 출근 준비 전에, 휴무일엔 오전에 와요.</p></section>`;
+  if (!b) return `<section class="glass" id="sec-brief" data-s="brief"><h2>${ic('brief')}아침 브리핑</h2><p class="mute">오늘 브리핑이 아직 없어요. 근무일엔 출근 준비 전에, 휴무일엔 오전에 와요.</p></section>`;
+  const mind = D.mind ? `<div class="rt"><b>어제 정한 마음가짐</b><div class="prose">${esc(unesc(D.mind))}</div></div>` : '';
   const F = [['지금 챙길 것', '챙길 것'], ['날씨', '날씨'], ['응원', '응원'], ['개인 요약', '개인'], ['중요 메일', '메일'], ['주요 뉴스 요약', '뉴스'], ['뉴스', '뉴스 자세히'], ['금융 이슈 요약', '금융'], ['금융', '금융 자세히'], ['이번 주 앞', '이번 주'], ['알아만 둘 것', '알아 둘 것']];
   // 요약 칸이 있으면 자세히 칸은 요약 칸 펼침 안에 붙여요
   const pair = { '주요 뉴스 요약': '뉴스', '금융 이슈 요약': '금융' };
   const rows = F.filter(([k]) => !Object.values(pair).includes(k) || !b[Object.keys(pair).find((x) => pair[x] === k)]).filter(([k]) => String(b[k] || '').trim());
-  return `<section class="glass" id="sec-brief"><h2>아침 브리핑<a class="r t13 mute" href="${esc(b.url)}" target="_blank" rel="noopener">노션</a></h2>` +
+  return `<section class="glass fill" id="sec-brief" data-s="brief"><h2>${ic('brief')}아침 브리핑<a class="r t13 mute" href="${esc(b.url)}" target="_blank" rel="noopener">노션</a></h2>${mind}` +
     rows.map(([k, lab]) => { const more = pair[k] ? lines(b[pair[k]]) : []; const ls = lines(b[k]);
-      return `<details class="bf"><summary><span class="k">${esc(lab)}</span><span class="one">${esc(one(b[k]))}</span><span class="chev" aria-hidden="true">›</span></summary><div class="full">${ls.map(briefItem).join('')}${more.length ? '<p class="src">자세히</p>' + more.map(briefItem).join('') : ''}</div></details>`; }).join('') + `</section>`;
+      return `<details class="bf" data-k="b${esc(k)}"><summary><span class="k">${esc(lab)}</span><span class="one">${esc(one(b[k]))}</span><span class="chev" aria-hidden="true">›</span></summary><div class="full">${ls.map(briefItem).join('')}${more.length ? '<p class="src">자세히</p>' + more.map(briefItem).join('') : ''}</div></details>`; }).join('') + `</section>`;
 }
-function calHtml() {
-  const c = D.cal, out = [];
-  const nm = kstNow().min, toM = (t) => { const [a, b] = String(t || '').split(':').map(Number); return a * 60 + b; };
-  const evs = [];
-  if (D.work.work) evs.push({ s: D.work.start || '00:00', h: `<div class="ev work${D.work.end && toM(D.work.end) <= nm ? ' past' : ''}"><span class="tm num">${esc(D.work.start || '')}${D.work.end ? '~' + esc(D.work.end) : ''}</span><span>근무${D.work.note ? ` <span class="mute t13">${esc(D.work.note)}</span>` : ''}</span></div>` });
-  if (c) { for (const e of c.today) evs.push({ s: e.allDay ? '00:00' : e.start, h: `<div class="ev${!e.allDay && toM(e.end) <= nm ? ' past' : ''}"><span class="tm num">${e.allDay ? '종일' : esc(e.start + '~' + e.end)}</span><span>${esc(e.title)}${e.loc ? ` <span class="mute t13">${esc(e.loc)}</span>` : ''}</span></div>` }); }
-  evs.sort((a, b) => a.s.localeCompare(b.s)); out.push('<div class="tl">' + evs.map((x) => x.h).join(''));
-  const tw = D.tomorrow.work, tf = c?.tomorrow?.find((e) => !e.allDay) || c?.tomorrow?.[0];
-  const tl = tw.work ? `근무 ${tw.start || ''}${tw.start ? ' 시작' : ''}` : (tf ? `${tf.allDay ? '종일' : tf.start} ${tf.title}` : '일정 없음');
-  out.push(`<div class="ev tmr"><span class="tm">내일 ${WD[(D.wd + 1) % 7]}</span><span class="mute">${esc(tl)}${tw.work && tf ? ` · ${esc(tf.allDay ? tf.title : tf.start + ' ' + tf.title)}` : ''}</span></div></div>`);
-  if (!c) out.push(`<p class="t13 mute">캘린더가 아직 연결되지 않아 근무 요일만 보여요. 설정에서 연결할 수 있어요.</p>`);
-  return out.join('');
-}
-function ledgerHtml() {
-  const l = D.ledger; if (!l) return '';
-  return `<a class="money" href="${LEDGER}" target="_blank" rel="noopener">${l.budget_left < 0 ? `<div class="over"><small>변동비 예산 초과</small><b class="num">${man(-l.budget_left)}</b><em>이번 달 넘은 금액</em></div>` : `<div><small>남은 변동비</small><b class="num">${man(l.budget_left)}</b>${l.per_day_left > 0 ? `<em class="num">하루 ${man(l.per_day_left)}</em>` : ''}</div>`}${l.incen_enabled ? `<div><small>인센 잔액</small><b class="num">${man(l.incen_left)}</b></div>` : ''}</a>`;
+function tomorrowTxt() {
+  const w = D.tomorrow.work, c = D.cal?.tomorrow, f = c?.find((e) => !e.allDay) || c?.[0], t = f ? (f.allDay ? f.title : `${f.start} ${f.title}`) : '';
+  return w.work ? `${w.start ? w.start + ' ' : ''}근무${t ? ' · ' + t : ''}` : t || '일정 없음';
 }
 // 체크 항목 한 곳에서 만들기 (오늘·밤 화면 같이 씀)
 function checks() {
@@ -320,42 +398,11 @@ const JUST = {};
 function listHtml(rows, folded) {
   const now = Date.now(), stay = (r) => r.on && JUST[r.key] && now - JUST[r.key] < 1500;
   const left = rows.filter((r) => !r.on || stay(r)), done = rows.filter((r) => r.on && !stay(r));
-  return `<div class="grp">${left.map(rowHtml).join('')}</div>` + (done.length ? `<details class="done"${folded === false ? ' open' : ''}><summary>끝낸 것 ${done.length}개</summary><div class="grp">${done.map(rowHtml).join('')}</div></details>` : '');
-}
-function waterHtml(n) { return `<div class="water"><span class="t"><b>물</b> <span class="mute num">${n}/8잔</span></span><span class="wbar">${[...Array(8)].map((_, i) => `<button type="button" class="${i < n ? 'on' : ''}" data-wset="${i + 1 === n ? i : i + 1}" aria-label="물 ${i + 1}잔"></button>`).join('')}</span><button type="button" class="btn" data-water="-1" aria-label="물 한 잔 빼기"${n ? '' : ' disabled'}>−</button><button type="button" class="btn pri" data-water="1" aria-label="물 한 잔 더하기"${n >= 8 ? ' disabled' : ''}>+1</button></div>`; }
-function todayHtml() {
-  const c = checks(); ALL = c;
-  const todoLeft = c.todo.filter((r) => !r.on).length;
-  return `<section class="glass" id="sec-today"><h2>일정</h2>${calHtml()}${ledgerHtml()}</section>
-  <section class="glass"><h2>할 일<span class="r num">${todoLeft ? todoLeft + '개 남음' : ''}</span></h2>${c.todo.length ? listHtml(c.todo) : '<p class="mute">오늘 기한인 할 일이 없어요. 할 일 추가는 듀엣에 말하면 돼요.</p>'}</section>
-  <section class="glass"><h2>약·영양제${cnt(c.pill)}</h2>${listHtml(c.pill, false)}<p class="t13 mute">한약은 두 번 눌러요. 다 먹은 뒤 누르면 한 번 취소돼요.</p></section>
-  <section class="glass"><h2>피부${cnt(c.skin)}</h2>${c.skinHl ? `<p class="t13"><b>오늘 할 일</b> ${esc(c.skinHl)}</p>` : ''}${listHtml(c.skin, false)}</section>
-  <section class="glass"><h2>습관·루틴${cnt(c.habit)}</h2>${c.habit.length ? listHtml(c.habit) : '<p class="mute">오늘 할 습관·루틴이 없어요.</p>'}${waterHtml(c.water)}</section>`;
+  return `<div class="grp">${left.map(rowHtml).join('')}</div>` + (done.length ? `<details class="done" data-k="d${esc(done[0].key.split(':')[0])}"${folded === false ? ' open' : ''}><summary>끝낸 것 ${done.length}개</summary><div class="grp">${done.map(rowHtml).join('')}</div></details>` : '');
 }
 let ALL = null;
 let lockMsg = '';
 const cnt = (rows) => rows.length ? `<span class="r num">${rows.filter((r) => r.on).length}/${rows.length}</span>` : '';
-// 맨 위 '지금' 카드: 시간대별 한 줄 결론 + 오늘 체크 진행 + 바로 누를 것
-function nowHtml(c) {
-  const all = [...c.pill.filter((r) => !r.rest), ...c.skin, ...c.habit], done = all.filter((r) => r.on).length;
-  const nm = kstNow().min, toM = (t) => { const [a, b] = String(t || '').split(':').map(Number); return a * 60 + b; };
-  const next = (D.cal?.today || []).filter((e) => !e.allDay && toM(e.start) > nm)[0];
-  const todo = c.todo.filter((r) => !r.on), late = todo.filter((r) => r.due).length;
-  const p = phase(); let eye = '지금', lead = '';
-  if (p === 'brief' && D.brief) { eye = '오늘 먼저'; lead = one(D.brief['지금 챙길 것']) || one(D.brief['개인 요약']); }
-  if (!lead) lead = next ? `${next.start} ${next.title}` : todo.length ? `할 일 ${todo.length}개${late ? `, 기한 지난 것 ${late}개` : ''}` : all.length - done ? `체크 ${all.length - done}개 남았어요` : '오늘 체크는 다 했어요';
-  if (next && lead.indexOf(next.title) < 0) eye += ` · 다음 ${next.start} ${next.title}`;
-  const quick = [...c.pill, ...c.skin].filter((r) => !r.on && (r.due || r.key.startsWith('h:'))).slice(0, 3);
-  const pct = all.length ? Math.round(done / all.length * 100) : 0;
-  return `<section class="glass now"><p class="eyebrow">${esc(eye)}</p><p class="lead">${esc(lead)}</p>
-  <div class="prog"><span class="bar"><i style="width:${pct}%"></i></span><span class="num">체크 ${done}/${all.length}</span></div>
-  ${quick.length ? `<div class="chips">${quick.map((r) => `<button type="button" class="chip" data-key="${esc(r.key)}"><span class="ck" aria-hidden="true" style="flex:0 0 16px;height:16px"></span><b>${esc(r.label.split(' · ')[0])}</b>${r.st ? `<span class="mute num">${r.st}</span>` : ''}</button>`).join('')}</div>` : ''}</section>`;
-}
-function nightHtml() {
-  const c = checks(); const left = [...c.pill.filter((r) => !r.on && r.due), ...c.skin.filter((r) => !r.on), ...c.habit.filter((r) => !r.on)];
-  return `<section class="glass night-card" id="sec-night"><h2>밤</h2><p class="lead">회고할 시간이에요</p><p class="mute">오늘 하루는 허브에서 이어 써요.</p><button type="button" class="btn pri" data-hub>허브 회고 열기</button>
-  ${left.length ? `<p class="sub">아직 안 한 것 ${left.length}개</p><div class="grp">${left.map(rowHtml).join('')}</div>` : '<p class="sub">오늘 체크는 다 했어요</p>'}</section>`;
-}
 function renderAlerts(main) {
   const a = D?.alerts || [];
   localStorage.setItem('bp-seen', a[0]?.created_at || localStorage.getItem('bp-seen') || '');
@@ -384,7 +431,7 @@ async function renderSetup(main) {
   <div class="sw"><span>아침 브리핑 알림<br><small class="t13 mute">듀엣 브리핑 알림을 끈 뒤에 켜요</small></span><input type="checkbox" data-flag="brief"${f.brief === true ? ' checked' : ''}></div>
   <div class="sw"><span>21:50 빠진 약·루틴<br><small class="t13 mute">빠진 게 있을 때만</small></span><input type="checkbox" data-flag="missed"${f.missed !== false ? ' checked' : ''}></div>
   <div class="sw"><span>회고 알림 22:30(금 23:00)<br><small class="t13 mute">메인 채널 회고 알림을 끈 뒤에 켜요</small></span><input type="checkbox" data-flag="retro"${f.retro === true ? ' checked' : ''}></div>
-  <p class="t13 mute">무음: 근무일 기상 전(일 7:50 · 월목 7:20 · 금 8:50), 휴무일 10:00 전, 23:30 뒤. 그 사이 온 알림은 모았다가 보내요.</p></section>
+  <p class="t13 mute">무음: 근무일 기상 전, 휴무일 10:00 전, 23:30 뒤. 그 사이 온 알림은 모았다가 보내요.</p></section>
   <section class="glass"><h2>노션 연결 ${st.notion ? '· 연결됨' : ''}</h2>
   <ol class="how"><li>맥에서 notion.so/profile/integrations 열기 → <b>새 통합</b> → 이름 '비서 폰', 종류 내부(Internal) → 저장</li><li>'내부 통합 시크릿'(ntn_로 시작) 복사</li><li>노션 'AI 비서 (비서 허브)' 페이지 오른쪽 위 ⋯ → <b>연결</b> → '비서 폰' 추가</li><li>아래 칸에 붙여 넣고 저장</li></ol>
   <input class="in" id="nt" type="password" autocomplete="off" placeholder="ntn_…"><p></p><button type="button" class="btn pri" id="ntGo">노션 저장</button></section>
@@ -398,7 +445,7 @@ async function renderSetup(main) {
   main.querySelectorAll('[data-flag]').forEach((el) => el.onchange = async () => { try { await api('/setup', { flags: { [el.dataset.flag]: el.checked } }); toast('저장했어요'); } catch (e) { el.checked = !el.checked; toast(e.message); } });
   $('#ntGo').onclick = async () => { if (!$('#nt').value.trim()) return toast('노션 토큰을 붙여 넣어 주세요'); try { await api('/setup', { notion: $('#nt').value }); toast('노션을 연결했어요'); view = ''; load(true); } catch (e) { toast(e.message); } };
   $('#icsGo').onclick = async () => { if (!$('#ics').value.trim()) return toast('캘린더 주소를 붙여 넣어 주세요'); try { await api('/setup', { ics: $('#ics').value }); toast('캘린더를 연결했어요'); view = ''; load(true); } catch (e) { toast(e.message); } };
-  $('#logout').onclick = () => { localStorage.removeItem('bp-key'); localStorage.removeItem('bp-data'); KEY = ''; D = null; render(); };
+  $('#logout').onclick = () => { localStorage.removeItem('bp-key'); localStorage.removeItem('bp-data'); KEY = ''; D = null; clearX(); render(true); };
 }
 
 // ---------- 알림 켜기 ----------
@@ -413,42 +460,53 @@ async function enablePush() {
 }
 
 // ---------- 체크: 먼저 화면에 반영하고, 보내기 실패하면 모아 뒀다가 다시 ----------
+const saveD = () => localStorage.setItem('bp-data', JSON.stringify({ ...D, mind: '' })); // 회고에서 온 글은 기기에 저장하지 않음
 function applyLocal(a) {
   const day = D.day;
+  if (a.op === 'todo_add' && !D.inbox.some((x) => x.id === a.rid)) D.inbox.push({ id: a.rid, title: a.title, due: a.day, area: '', prio: '', goal: '', done: false });
   if (a.op === 'todo') { const t = D.inbox.find((x) => x.id === a.id); if (t) t.done = a.done; }
   if (a.op === 'pill') D.pills.unshift({ kind: a.kind, day, at: new Date().toISOString() });
   if (a.op === 'pill_undo') { const i = D.pills.findIndex((r) => r.kind === a.kind && r.day === day); if (i >= 0) { if (a.kind === '한약') D.pills.splice(i, 1); else D.pills = D.pills.filter((r) => !(r.kind === a.kind && r.day === day)); } }
   if (a.op === 'habit') { if (a.on) D.logs.push({ name: a.name, kind: a.kind, day, state: '완료' }); else D.logs.forEach((r) => { if (r.name === a.name && r.day === day) r.state = '취소됨'; }); }
   if (a.op === 'water') { let r = D.logs.find((x) => x.kind === '물' && x.day === day); if (!r) { r = { name: '물', kind: '물', day, n: 0, state: '완료' }; D.logs.push(r); } r.n = a.n; }
-  localStorage.setItem('bp-data', JSON.stringify(D));
+  saveD();
 }
 async function flushQ() {
   if (flushQ.busy || !Q.length || !navigator.onLine) return; flushQ.busy = true;
-  try { while (Q.length) { const q = Q[0]; await api('/act', q.act); Q = Q.filter((x) => x !== q); localStorage.setItem('bp-queue', JSON.stringify(Q)); } }
+  try { while (Q.length) { const q = Q[0], res = await api('/act', q.act); flushQ.last = Date.now(); Q = Q.filter((x) => x !== q);
+    // 방금 넣은 할 일: 노션 id를 받으면 화면과 뒤따르는 체크를 그 id로 바꿈
+    if (q.act.op === 'todo_add' && res.id) { for (const t of D?.inbox || []) if (t.id === q.act.rid) t.id = res.id; for (const x of Q) if (x.act.id === q.act.rid) { x.act.id = res.id; x.key = 'todo:' + res.id; } if (D) saveD(); } localStorage.setItem('bp-queue', JSON.stringify(Q)); } }
   catch (e) {
     if (e.status === 401) { KEY = ''; localStorage.removeItem('bp-key'); lockMsg = '열쇠가 바뀌었어요. 새 열쇠를 넣으면 기다리던 체크를 이어서 보내요'; }
-    else if (e.status && e.status < 500 && e.status !== 429 && e.status !== 412) { toast('이 체크는 저장하지 못했어요: ' + e.message); Q.shift(); localStorage.setItem('bp-queue', JSON.stringify(Q)); }
+    else if (e.status && e.status < 500 && e.status !== 429 && e.status !== 412) { toast('이 체크는 저장하지 못했어요: ' + e.message); const bad = Q.shift(); if (bad.act.op === 'todo_add') { D.inbox = D.inbox.filter((t) => t.id !== bad.act.rid); Q = Q.filter((x) => x.act.id !== bad.act.rid); } localStorage.setItem('bp-queue', JSON.stringify(Q)); flushQ.again = true; }
     else { clearTimeout(flushQ.t); flushQ.t = setTimeout(flushQ, 15000); if (navigator.onLine) toast('저장이 늦어지고 있어요. 15초 뒤 다시 보내요'); }
   }
-  finally { flushQ.busy = false; if (view !== 'setup') render(); }
+  finally { flushQ.busy = false; if (view !== 'setup') render(); if (flushQ.again) { flushQ.again = false; flushQ(); } }
 }
 function doAct(key, act) {
   // 물은 마지막 값만 보내면 돼요
   if (act.op === 'water') Q = Q.filter((q, i) => q.act.op !== 'water' || (flushQ.busy && i === 0));
   Q.push({ key, act, at: Date.now() }); localStorage.setItem('bp-queue', JSON.stringify(Q));
-  JUST[key] = Date.now(); clearTimeout(doAct.t); doAct.t = setTimeout(render, 1600);
-  applyLocal(act); render(); flushQ();
+  JUST[key] = Date.now(); clearTimeout(doAct.t); doAct.t = setTimeout(() => render(true), 1600);
+  applyLocal(act); render(true); flushQ();
   if (!navigator.onLine) toast('인터넷이 연결되면 보낼게요');
 }
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-key],[data-water],[data-wset],[data-hub],[data-back],[data-v]'); if (!t) return;
+  const t = e.target.closest('[data-key],[data-water],[data-wset],[data-back],[data-v],[data-tab],[data-month],[data-day],[data-retry]'); if (!t) return;
+  if (t.dataset.tab) { go(t.dataset.tab); return; }
+  if (t.dataset.month) { SEL[tab] = t.dataset.month; SEL.day = ''; render(); loadTab(tab); return; }
+  if (t.dataset.day) { SEL.day = t.dataset.day; render(); $(`[data-day="${SEL.day}"]`)?.focus({ preventScroll: true }); return; }
+  if (t.hasAttribute('data-retry')) { loadTab(tab, true); render(); return; }
   if (t.dataset.wset) { doAct('water', { op: 'water', n: Number(t.dataset.wset) }); return; }
   if (t.dataset.key) { const all = ALL || checks(); const r = [...all.todo, ...all.pill, ...all.skin, ...all.habit].find((x) => x.key === t.dataset.key); if (r) doAct(r.key, r.act); return; }
   if (t.dataset.water) { const n = Math.max(0, Math.min(8, (ALL?.water ?? 0) + Number(t.dataset.water))); doAct('water', { op: 'water', n }); return; }
-  if (t.hasAttribute('data-hub')) { open(HUB, '_blank'); return; }
-  if (t.hasAttribute('data-back')) { view = ''; history.replaceState(null, '', location.pathname); render(); return; }
-  if (t.dataset.v) { e.preventDefault(); view = t.dataset.v; render(); }
+  if (t.hasAttribute('data-back')) { go(tab); return; }
+  if (t.dataset.v) { e.preventDefault(); setView(t.dataset.v); render(); loadTab(tab === 'today' ? 'health' : tab); }
 });
+function go(k) { setView(k === 'today' ? '' : k); history.replaceState(null, '', location.pathname + (k === 'today' ? '' : '?v=' + k)); render(true); scrollTo(0, 0); if (tab === 'today' && !D) load(); else loadTab(tab === 'today' ? 'health' : tab); }
+document.addEventListener('submit', (e) => { if (e.target.id !== 'todoF') return; e.preventDefault(); const i = $('#todoIn'), title = i.value.replace(/\s+/g, ' ').trim(); if (!title) return;
+  i.value = ''; const rid = 'n-' + crypto.randomUUID(); doAct('todo:' + rid, { op: 'todo_add', title, rid, day: D.day }); });
+document.addEventListener('focusout', (e) => { if (e.target.id === 'todoIn' && render.wait) setTimeout(() => { if (render.wait) render(); }, 0); });
 $('#hub').onclick = () => open(HUB, '_blank');
 $('#goAlerts').onclick = () => { view = 'alerts'; render(); };
 $('#goSet').onclick = () => { view = 'setup'; render(); };
@@ -456,19 +514,22 @@ $('#goSet').onclick = () => { view = 'setup'; render(); };
 // ---------- 불러오기 ----------
 async function load(force) {
   if (!KEY) return render();
-  render();
-  try { await flushQ(); const d = await api('/today'); for (const k of ['inbox', 'pills', 'items', 'logs', 'alerts', 'errs']) if (!Array.isArray(d[k])) d[k] = [];
-    D = d; for (const q of Q) applyLocal(q.act); localStorage.setItem('bp-data', JSON.stringify(D)); localStorage.setItem('bp-at', String(Date.now())); if (view !== 'setup') render(); }
+  render(); loadTab(tab === 'today' ? 'health' : tab, force);
+  try { await flushQ(); const t0 = Date.now(), had = !!D, d = await api('/today');
+    // 읽는 사이에 누른 것이 있으면 노션이 아직 옛 값일 수 있어, 지금 화면을 두고 조금 뒤 다시 읽음
+    if (had && ((flushQ.last || 0) > t0 - 4000 || flushQ.busy)) { clearTimeout(load.t); load.t = setTimeout(load, 5000); return; } for (const k of ['inbox', 'pills', 'items', 'logs', 'alerts', 'errs']) if (!Array.isArray(d[k])) d[k] = [];
+    D = d; for (const q of Q) applyLocal(q.act); saveD(); localStorage.setItem('bp-at', String(Date.now())); if (view !== 'setup') render(); }
   catch (e) {
-    if (e.status === 401) { localStorage.removeItem('bp-key'); KEY = ''; lockMsg = '열쇠가 맞지 않아요. 새 열쇠를 넣어 주세요'; return render(); }
+    if (e.status === 401) return badKey();
     if (e.status === 412) { view = 'setup'; render(); toast('노션을 먼저 연결해 주세요'); return; }
+    if (tab !== 'today') return;
     if (D) { render(); toast(navigator.onLine ? '새로 못 읽었어요. 마지막 화면이에요' : '오프라인이라 마지막 화면이에요'); }
     else $('#main').innerHTML = `<section class="glass"><p class="err">불러오지 못했어요: ${esc(e.message)}</p><button type="button" class="btn pri" onclick="location.reload()">다시 시도</button></section>`;
   }
 }
 addEventListener('online', () => flushQ());
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - Number(localStorage.getItem('bp-at') || 0) > 60e3) load(); });
-navigator.serviceWorker?.addEventListener('message', (e) => { if (e.data?.view) { view = e.data.view; load(); } });
+navigator.serviceWorker?.addEventListener('message', (e) => { if (e.data?.view) { setView(e.data.view); draw.jump = ''; load(); } });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=1');
 load();
 setInterval(setNight, 60e3);

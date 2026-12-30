@@ -1,6 +1,6 @@
 // 비서 서비스 워커: 화면 파일 저장(오프라인), 푸시 받기, 알림 누르면 그 화면으로
-const V = 'bp-v9';
-const SHELL = ['./', './index.html', './skin.js?v=1', './util.js?v=1', './views.js?v=1', './dash.css?v=2', './manifest.webmanifest', './icon-192.png?v=1', './icon-180.png?v=1'];
+const V = 'bp-v10';
+const SHELL = ['./', './index.html', './skin.js?v=1', './util.js?v=1', './views.js?v=1', './dash.css?v=3', './manifest.webmanifest', './icon-192.png?v=1', './icon-180.png?v=1'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== V).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {

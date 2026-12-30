@@ -24,6 +24,8 @@ async function server(at, env = {}) { const p = ++port, c = spawn(DENO, ['run', 
 
   await T('긴 이름·많은 항목: 카드가 눌리거나 넘치지 않음', async () => { const q = await server(AT, { LONG: '1' }); try { for (const [w, h] of [[390, 844], [1440, 900]]) { const pg = await open(q, AT, w, h); assert.ok(await noX(pg) <= 0, w + ' 가로 넘침'); await shot(pg, `long-${w}`);
     const r = await pg.evaluate(() => { const H = (k) => document.querySelector(`main [data-s=${k}]:not(.wd)`).getBoundingClientRect(), t = H('todo'), a = document.querySelector('#todoF').getBoundingClientRect(); return { out: innerWidth > 899 && [...document.querySelectorAll('main section')].some((e) => e.getBoundingClientRect().bottom > innerHeight - 19), brief: H('brief').height, form: t.bottom - a.bottom, clash: [...document.querySelectorAll('.tog b')].filter((b) => b.scrollWidth > b.clientWidth + 1).map((b) => b.textContent) }; });
+    const hs = await pg.evaluate(() => [...document.querySelectorAll('main h2')].filter((e) => e.getBoundingClientRect().height > 30).map((e) => e.textContent)); assert.deepEqual(hs, [], '제목이 두 줄');
+    await pg.evaluate(() => { document.querySelector('#hd').firstChild.data = '12월 30일 수요일'; }); assert.ok(await pg.evaluate(() => { const r = document.createRange(); r.selectNode(document.querySelector('#hd').firstChild); return r.getClientRects().length; }) === 1, w + ' 날짜가 두 줄');
     assert.ok(r.brief >= 200 && r.form >= 0 && !r.clash.length && !r.out, JSON.stringify(r)); await pg.context().close(); } } finally { q.stop(); } });
 
   await T('할 일 한 줄: 화면에 바로, 노션에는 한 줄만, 넣자마자 체크해도 저장', async () => {

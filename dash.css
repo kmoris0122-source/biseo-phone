@@ -1,9 +1,5 @@
 /* 보는 용 화면: 하늘 배경 위에 종이 카드, 유리는 메뉴·단추만. 900px 이상은 왼쪽 메뉴 + 넓은 배치 */
 :root{--card:rgba(255,255,255,.93);--soft:#c3d3f5;--top:#1b2440;--nav:rgba(255,255,255,.9);--sky:linear-gradient(180deg,#8fb6ee 0%,#c4d9f6 46%,#f1ede8 100%)}
-html[data-sky=morning]{--sky:linear-gradient(180deg,#a9c3ec 0%,#d3def0 46%,#f6e3d4 100%)}
-html[data-sky=eve]{--top:#fff;--sky:linear-gradient(180deg,#34477a 0%,#6b5f8a 50%,#c98a72 100%)}
-@media (prefers-color-scheme:dark){:root{--card:rgba(29,33,43,.94);--soft:#36487c;--nav:rgba(29,33,43,.9)}html,html[data-sky]{--top:#ecedf0;--sky:linear-gradient(180deg,#1b2a52 0%,#1a2240 50%,#121418 100%)}}
-html.night,html.night[data-sky]{--card:rgba(20,27,49,.92);--soft:#2c3c6e;--top:#e4e8f2;--nav:rgba(20,27,49,.9);--sky:linear-gradient(180deg,#1a2550 0%,#141c3a 55%,#0b1020 100%)}
 html,body{letter-spacing:-.02em}
 body::before{inset:0;height:auto;background:var(--sky)}
 header h1,header .ib,.mnav,.mnav .ib{color:var(--top)}header h1 small{color:var(--top);letter-spacing:-.02em}header h1{letter-spacing:-.03em}

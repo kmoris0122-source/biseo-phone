@@ -168,8 +168,7 @@ ol.how li{margin:4px 0}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<link rel="stylesheet" href="dash.css?v=1">
-<link rel="stylesheet" href="look.css?v=1">
+<link rel="stylesheet" href="dash.css?v=2">
 </head>
 <body>
 <div class="app">
@@ -314,7 +313,7 @@ const leftN = (c) => { const n = c.todo.filter((r) => !r.on).length; return n ? 
 const todoS = (c) => `<section class="glass" data-s="todo">${hd('todo', '할 일', leftN(c))}${c.todo.length ? listHtml(c.todo) : '<p class="mute">오늘 기한인 할 일이 없어요.</p>'}${ADD}</section>`;
 // 누르는 동그라미: 안 함은 빈 고리, 반만 한 것은 찬 만큼, 다 하면 채움
 const tog = (r) => { const m = String(r.st || '').match(/^(\d+)\/(\d+)$/), p = r.on ? 100 : m ? m[1] / m[2] * 100 : 0, name = r.label.split(' · ')[0];
-  return `<button type="button" class="row tog${r.on ? ' on' : ''}${r.due && !r.on ? ' due' : ''}${r.pend ? ' pend' : ''}" data-key="${esc(r.key)}" aria-pressed="${r.on}" aria-label="${esc(r.label + (r.st ? ', ' + r.st : ''))}"><span class="dial" style="--p:${p}"><span>${r.on ? '<svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg>' : m && m[1] > 0 ? `${m[1]}/${m[2]}` : ''}</span></span><b>${esc(name)}</b><small>${r.on ? '' : r.st && r.st !== '루틴' && !(m && m[1] > 0) ? (m ? (m[2] > 1 ? m[2] + '번' : '') : esc(r.st)) : ''}</small></button>`; };
+  return `<button type="button" class="row tog${r.on ? ' on' : ''}${r.due && !r.on ? ' due' : ''}${r.pend ? ' pend' : ''}" data-key="${esc(r.key)}" aria-pressed="${r.on}" aria-label="${esc(r.label + (r.st ? ', ' + r.st : ''))}"><span class="dial" style="--p:${p}"><span>${r.on ? '<svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg>' : m && m[1] > 0 ? `${m[1]}/${m[2]}` : ''}</span></span><b>${esc(name)}</b><small>${r.on ? '' : r.st && r.st !== '루틴' ? (m ? (m[1] > 0 || m[2] < 2 ? '' : m[2] + '번') : esc(r.st)) : r.sub || ''}</small></button>`; };
 const togs = (rows) => `<div class="togs">${rows.map(tog).join('')}</div>`;
 const pillS = (c) => `<section class="glass" data-s="pill">${hd('pill', '약', cnt(c.pill))}${togs(c.pill)}</section>`;
 const skinS = (c) => `<section class="glass" data-s="skin">${hd('skin', '피부', cnt(c.skin))}${c.skinHl ? `<p class="t13"><b>오늘 할 일</b> ${esc(c.skinHl)}</p>` : ''}<div class="grp">${c.skin.map(rowHtml).join('')}</div></section>`;

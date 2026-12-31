@@ -7,12 +7,12 @@ export const swap = { next: 0 }; // 다음에 그릴 때 화면이 들어올 쪽
 export function enter(main, dir, full) {
   go(main, [{ opacity: 0, transform: `translateX(${dir * 28}px)` }, { opacity: 1, transform: 'none' }], 280);
   if (!full) return;
-  main.querySelectorAll('.bars i').forEach((e) => go(e, [{ transform: 'scaleY(0)' }, { transform: 'none' }], 480));
-  main.querySelectorAll('.hb i,.meter i').forEach((e) => go(e, [{ transform: 'scaleX(0)' }, { transform: 'none' }], 480));
+  main.querySelectorAll('.bars i,.spk i').forEach((e) => go(e, [{ transform: 'scaleY(0)' }, { transform: 'none' }], 480));
+  main.querySelectorAll('.hb i,.meter i,.gauge i,.tr i').forEach((e) => go(e, [{ transform: 'scaleX(0)' }, { transform: 'none' }], 480));
 }
 // 같은 화면을 다시 그림: 자리가 바뀐 줄과 카드가 옛 자리에서 미끄러져 옴
-const spots = (main) => [...main.querySelectorAll('section[data-s],.lks,[data-key]')].filter((e) => e.offsetParent);
-const name = (e) => e.dataset.key || 's:' + (e.dataset.s || 'lks');
+const spots = (main) => [...main.querySelectorAll('section[data-s],.tiles,[data-key]')].filter((e) => e.offsetParent);
+const name = (e) => e.dataset.key || 's:' + (e.dataset.s || 'tiles');
 const top = (e) => e.getBoundingClientRect().top;
 export const rects = (main) => new Map(spots(main).map((e) => [name(e), e.dataset.key ? top(e) - top(e.closest('section')) : top(e)]));
 export function slideFrom(main, old) {
@@ -26,7 +26,7 @@ export function tapped(main, key, act) {
   if (act.op === 'water') return go(main.querySelectorAll('.wbar button')[Math.max(0, act.n - 1)], [{ transform: 'scale(.8)' }, { transform: 'none' }], 320, SPRING);
   const row = [...main.querySelectorAll('[data-key]')].find((e) => e.dataset.key === key), c = row?.querySelector('.ck,.dial'); if (!c) return;
   go(c, [{ transform: 'scale(.72)' }, { transform: 'none' }], 360, SPRING);
-  if (row.classList.contains('on')) go(row.querySelector('.dial path'), [{ strokeDasharray: 24, strokeDashoffset: 24 }, { strokeDasharray: 24, strokeDashoffset: 0 }], 300);
+  if (row.classList.contains('on')) go(row.querySelector('.dial .ok path'), [{ strokeDasharray: 24, strokeDashoffset: 24 }, { strokeDasharray: 24, strokeDashoffset: 0 }], 300);
 }
 // 펼치기·접기: 높이가 이어지며 열리고 닫힘
 export function unfold(doc) {

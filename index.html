@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png?v=1">
 <link rel="icon" href="icon-192.png?v=1">
-<link rel="stylesheet" href="app.css?v=2">
+<link rel="stylesheet" href="app.css?v=3">
 </head>
 <body>
 <div id="edge" aria-hidden="true"></div>
@@ -33,9 +33,10 @@
 <div id="toast" role="status" aria-live="polite"></div>
 <script type="module">
 import { skPlan, skPm, skTitle, SK_AM, pillState, pillList } from './skin.js?v=1';
-import { rects, slideFrom, enter, swap, tapped, unfold } from './motion.js?v=1';
+import { rects, slideFrom, enter, swap, tapped, unfold } from './motion.js?v=2';
 import { esc, won, man, WD, md, mdk, dayDiff, unesc } from './util.js?v=1';
-import { calView, moneyViewHtml, healthView, healthNow, logView } from './views.js?v=2';
+import { ic, icOf, ring } from './icons.js?v=1';
+import { calView, moneyViewHtml, healthView, healthNow, logView } from './views.js?v=3';
 const API = 'https://cwyvuiwfrkelnmpmynzk.supabase.co/functions/v1/biseo-phone';
 const HUB = 'https://claude.ai/artifact/C48iuvsgEKmcCbvfMxhCBH';
 const LEDGER = 'https://kmoris0122-source.github.io/ledger/';
@@ -153,30 +154,39 @@ function flowDay() {
   h += `<div class="lane${w.work ? ' w' : ''}">` + ev.map((e) => `<div class="evb${e.e <= nm ? ' past' : ''}${e.e - e.s < 45 ? ' s' : ''}" style="top:${y(e.s)}%;height:${(e.e - e.s) / (to - from) * 100}%;left:${e.c / e.n * 100}%;width:${100 / e.n}%"><b>${esc(e.t)}</b> <span class="num">${e.a}~${e.b}</span>${e.l ? ` <span>${esc(e.l)}</span>` : ''}</div>`).join('') + '</div>';
   h += `<div class="nowl" style="top:${y(nm)}%"><b class="num">${hhmm(nm)}</b><i></i></div>`;
   const ad = all.filter((e) => e.allDay);
-  return `<section class="card dayc" data-s="day" id="sec-today">${hd('하루', esc(nowNext()))}${ad.length ? `<p class="mute">종일 ${ad.map((e) => esc(e.title)).join(', ')}</p>` : ''}<div class="flow">${h}</div><p class="tmrw"><span>내일</span> ${esc(tomorrowTxt())}</p></section>`;
+  return `<section class="card dayc" data-s="day" id="sec-today">${hd('하루', esc(nowNext()), 'sun')}${ad.length ? `<p class="mute">종일 ${ad.map((e) => esc(e.title)).join(', ')}</p>` : ''}<div class="flow">${h}</div><p class="tmrw"><span>내일</span> ${esc(tomorrowTxt())}</p></section>`;
 }
-const hd = (t, r) => `<h2>${t}${r ? `<span class="r num">${r}</span>` : ''}</h2>`;
+const hd = (t, r, g) => `<h2>${g ? ic(g) : ''}${t}${r ? `<span class="r num">${r}</span>` : ''}</h2>`;
 const CHEV = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
 const cnt = (rows) => rows.length ? `${rows.filter((r) => r.on).length}/${rows.length}` : '';
 // 할 일: 기한 지난 것 먼저. 폰에서는 5개까지 보이고 나머지는 접음
 function todoS(c) { const l = [...c.todo].sort((a, b) => !!b.due - !!a.due), n = l.filter((r) => !r.on).length;
-  return `<section class="card" data-s="todo">${hd('할 일', n ? n + '개 남음' : '')}${l.length ? listHtml(l, wide.matches ? 99 : 5) : '<p class="mute">오늘 할 일이 없어요. 아래에 한 줄로 넣을 수 있어요.</p>'}${ADD}</section>`; }
+  return `<section class="card" data-s="todo">${hd('할 일', l.length ? (n ? n + '개 남음' : '다 했어요') + ring(l.length - n, l.length) : '', 'check')}${l.length ? listHtml(l, wide.matches ? 99 : 5) : '<p class="mute">오늘 할 일이 없어요. 아래에 한 줄로 넣을 수 있어요.</p>'}${ADD}</section>`; }
 // 누르는 동그라미: 안 함은 옅은 원, 반만 한 것은 찬 만큼, 다 하면 채움
-const tog = (r) => { const m = String(r.st || '').match(/^(\d+)\/(\d+)$/), p = r.on ? 100 : m ? m[1] / m[2] * 100 : 0, name = r.label.split(' · ')[0], some = !r.on && m && m[1] > 0;
-  return `<button type="button" class="row tog${r.on ? ' on' : ''}${r.due && !r.on ? ' due' : ''}${r.pend ? ' pend' : ''}" data-key="${esc(r.key)}" aria-pressed="${r.on}" aria-label="${esc(r.label + (r.st ? ', ' + r.st : ''))}"><span class="dial" style="--p:${p}"><span class="num">${some ? `${m[1]}/${m[2]}` : '<svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg>'}</span></span><b>${esc(name)}</b><small>${r.on ? '' : r.st && r.st !== '루틴' ? (m ? (m[1] > 0 || m[2] < 2 ? '' : m[2] + '번') : esc(r.st)) : r.sub || ''}</small></button>`; };
-const sec = (t, r, h) => `<div class="sec"><h3>${t}<span class="num">${r}</span></h3>${h}</div>`;
-const togs = (rows) => `<div class="togs">${rows.map(tog).join('')}</div>`;
+const tog = (r, g) => { const m = String(r.st || '').match(/^(\d+)\/(\d+)$/), p = r.on ? 100 : m ? m[1] / m[2] * 100 : 0, name = r.label.split(' · ')[0], some = !r.on && m && m[1] > 0;
+  return `<button type="button" class="row tog${r.on ? ' on' : ''}${r.due && !r.on ? ' due' : ''}${r.pend ? ' pend' : ''}" data-key="${esc(r.key)}" aria-pressed="${r.on}" aria-label="${esc(r.label + (r.st ? ', ' + r.st : ''))}"><span class="dial" style="--p:${p}"><span class="num">${some ? `${m[1]}/${m[2]}` : r.on ? '<svg class="ok" viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg>' : icOf(name, g)}</span></span><b>${esc(name)}</b><small>${r.on ? '' : r.st && r.st !== '루틴' ? (m ? (m[1] > 0 || m[2] < 2 ? '' : m[2] + '번') : esc(r.st.replace('이번 주 아직', '이번 주'))) : r.sub || ''}</small></button>`; };
+const sec = (t, r, h, k) => `<div class="sec k-${k}"><h3>${t}<span class="num">${r}</span></h3>${h}</div>`;
+const togs = (rows, g) => `<div class="togs">${rows.map((x) => tog(x, g)).join('')}</div>`;
 // 챙기기: 약·습관·피부·물을 한 묶음으로. 피부 바르는 순서는 누를 때만 보임
 function careS(c) { const all = [...c.pill.filter((r) => !r.rest), ...c.skin, ...c.habit], left = all.filter((r) => !r.on).length, hl = c.skinHl ? `<p class="hl">${esc(c.skinHl)}</p>` : '';
-  return `<section class="card" data-s="care">${hd('챙기기', all.length ? (left ? left + '개 남음' : '다 했어요') : '')}${c.pill.length ? sec('약', cnt(c.pill), togs(c.pill)) : ''}${sec('습관', cnt(c.habit), c.habit.length ? togs(c.habit) : '<p class="mute">오늘 할 습관이 없어요.</p>')}` +
-    sec('피부', cnt(c.skin), c.skin.map((r) => rowHtml({ ...r, sub: '' })).join('') + (wide.matches ? hl : '') + `<details class="skd" data-k="skin"><summary>바르는 순서 보기</summary>${wide.matches ? '' : hl}${c.skin.map((r) => `<p><b>${esc(r.label.split(' · ')[0])}</b> ${r.sub}</p>`).join('')}</details>`) +
-    sec('물', `${c.water}/8잔`, `<div class="wbar">${[...Array(8)].map((_, i) => `<button type="button" class="${i < c.water ? 'on' : ''}" data-wset="${i + 1 === c.water ? i : i + 1}" aria-label="물 ${i + 1}잔"></button>`).join('')}</div>`) + `</section>`; }
-// 돈·수면·큰 날짜: 한 줄씩, 누르면 그 화면으로
-const lk = (go, k, t, v, s, cls) => `<button type="button" class="lk" data-tab="${go}" data-s="${k}"><span class="t">${t}</span><span class="v num"><b class="${cls || ''}">${v}</b>${s ? `<small>${s}</small>` : ''}</span>${CHEV}</button>`;
-function linksS() { const l = D.ledger, h = X.health?.data, n = h ? healthNow(h) : null, m = D.mile, over = l && l.budget_left < 0, sl = n && n.sleep !== '기록 없음', dd = m ? dayDiff(m[0], D.day) : 0;
-  return `<section class="card lks">${l ? lk('money', 'money', over ? '넘은 생활비' : '남은 생활비', man(Math.abs(l.budget_left)), [l.per_day_left > 0 ? `하루 ${man(l.per_day_left)}` : '', l.incen_enabled ? `인센 ${man(l.incen_left)}` : ''].filter(Boolean).join(', '), over ? 'over' : '') : ''}` +
-    lk('health', 'health', '어젯밤 수면', n ? n.sleep : X.health?.err ? '못 읽음' : '…', n ? [sl ? n.sleepSub : '', n.steps !== '기록 없음' ? `걸음 ${n.steps}` : ''].filter(Boolean).join(', ') : '') +
-    (m ? lk('cal', 'mile', esc(m[1]), dd ? 'D-' + dd : '오늘', mdk(m[0])) : '') + `</section>`; }
+  return `<section class="card" data-s="care">${hd('챙기기', all.length ? (left ? left + '개 남음' : '다 했어요') + ring(all.length - left, all.length) : '', 'heart')}${c.pill.length ? sec('약', cnt(c.pill), togs(c.pill, 'pill'), 'pill') : ''}${sec('습관', cnt(c.habit), c.habit.length ? togs(c.habit, 'loop') : '<p class="mute">오늘 할 습관이 없어요.</p>', 'habit')}` +
+    sec('피부', cnt(c.skin), c.skin.map((r) => rowHtml({ ...r, sub: '' })).join('') + (wide.matches ? hl : '') + `<details class="skd" data-k="skin"><summary>바르는 순서 보기</summary>${wide.matches ? '' : hl}${c.skin.map((r) => `<p><b>${esc(r.label.split(' · ')[0])}</b> ${r.sub}</p>`).join('')}</details>`, 'skin') +
+    sec('물', `${c.water}/8잔`, `<div class="wbar">${[...Array(8)].map((_, i) => `<button type="button" class="${i < c.water ? 'on' : ''}" data-wset="${i + 1 === c.water ? i : i + 1}" aria-label="물 ${i + 1}잔"></button>`).join('')}</div>`, 'water') + `</section>`; }
+// 돈·수면·걸음·큰 날짜: 숫자 하나와 작은 그림 하나씩, 누르면 그 화면으로
+const tile = (go, k, c, g, t, v, sub, pic, cls) => `<button type="button" class="card tile k-${c}" data-tab="${go}" data-s="${k}"><span class="tt">${ic(g)}${t}</span><b class="num${cls || ''}">${v}</b><small class="num">${sub || ''}</small>${pic || ''}</button>`;
+const spark = (a) => { const m = Math.max(...a.map((v) => v || 0)); return m ? `<span class="spk" aria-hidden="true">${a.map((v) => `<i style="height:${v ? Math.max(8, v / m * 100).toFixed(0) : 0}%"></i>`).join('')}</span>` : ''; };
+function linksS() { const l = D.ledger, h = X.health?.data, n = h ? healthNow(h) : null, m = D.mile, over = l && l.budget_left < 0, dd = m ? dayDiff(m[0], D.day) : 0, wait = X.health?.err ? '못 읽음' : '…', none = (v) => v === '기록 없음' || !n ? ' none' : '';
+  const left = l && l.var_budget > 0 ? Math.max(0, Math.min(100, l.budget_left / l.var_budget * 100)) : 0;
+  return `<div class="tiles">${l ? tile('money', 'money', 'money', 'won', over ? '넘은 생활비' : '남은 생활비', man(Math.abs(l.budget_left)), l.per_day_left > 0 ? `하루 ${man(l.per_day_left)}씩` : '', `<span class="gauge" aria-hidden="true"><i style="width:${over ? 100 : left}%"></i></span>`, over ? ' over' : '') : ''}` +
+    tile('health', 'health', 'sleep', 'moon', '어젯밤 수면', n ? n.sleep : wait, n && n.sleep !== '기록 없음' ? n.sleepSub : '', h ? spark(h.days.map((x) => x.sleep)) : '', none(n?.sleep)) +
+    tile('health', 'steps', 'steps', 'walk', '오늘 걸음', n ? n.steps : wait, n?.stepsSub, h ? spark(h.days.map((x) => x.steps)) : '', none(n?.steps)) +
+    (m ? tile('cal', 'mile', 'mile', 'flag', esc(m[1]), dd ? 'D-' + dd : '오늘', mdk(m[0]), '') : '') + `</div>`; }
+// 하루 띠: 근무와 일정이 하루 중 어디에 있는지, 지금은 어디쯤인지
+function strip(all, nm) {
+  const from = Math.min(420, ...all.map((e) => Math.floor(e.s / 60) * 60), Math.floor(nm / 60) * 60), to = Math.max(1440, Math.ceil(nm / 60) * 60, ...all.map((e) => e.e)), x = (n) => ((n - from) / (to - from) * 100).toFixed(2);
+  let h = ''; for (let t = Math.ceil(from / 240) * 240; t <= to; t += 240) h += `<span class="num" style="left:${x(t)}%">${Math.floor(t / 60)}</span>`;
+  return `<div class="strip" role="img" aria-label="${esc('하루 띠: ' + all.map((e) => `${e.t} ${e.a}~${e.b}`).join(', '))}"><div class="tr">${all.map((e) => `<i class="${e.w ? 'w' : ''}${e.e <= nm ? ' past' : ''}" style="left:${x(e.s)}%;width:${((e.e - e.s) / (to - from) * 100).toFixed(2)}%"></i>`).join('')}<u style="left:${x(nm)}%"></u></div><div class="tk">${h}</div></div>`;
+}
 // 지금: 이어지는 일 하나만 크게, 남은 일정과 내일은 한 줄씩
 function nowS() {
   const nm = nowMin(), w = D.work, ev = (D.cal?.today || []).filter((e) => !e.allDay).map((e) => ({ s: mm(e.start), e: Math.max(mm(e.end), mm(e.start) + 20), t: e.title, a: e.start, b: e.end, l: e.loc }));
@@ -184,11 +194,11 @@ function nowS() {
   const x = ev.sort((a, b) => a.s - b.s).find((e) => e.s <= nm && e.e > nm) || all.find((e) => e.s > nm) || all.find((e) => e.s <= nm && e.e > nm);
   const rest = all.filter((e) => e !== x && e.e > nm).slice(0, 3), ad = (D.cal?.today || []).filter((e) => e.allDay);
   const ln = (tm, t, l) => `<div class="ev"><span class="tm num">${tm}</span><span>${esc(t)}${l ? ` <span class="loc">${esc(l)}</span>` : ''}</span></div>`;
-  return `<section class="card nowc" data-s="day" id="sec-today">${x ? `<span class="k1 num">${x.s <= nm ? '지금' : span(x.s - nm) + ' 뒤'}</span><b class="big">${esc(x.t)}</b><span class="when num">${x.a}~${x.b}${x.l ? ', ' + esc(x.l) : ''}</span>` : '<b class="big">오늘 남은 일정이 없어요</b>'}
+  return `<section class="card nowc" data-s="day" id="sec-today">${x ? `<span class="k1 num">${x.s <= nm ? '지금' : '다음 일정'}<span>${x.s <= nm ? span(x.e - nm) + ' 남음' : span(x.s - nm) + ' 뒤'}</span></span><b class="big">${esc(x.t)}</b><span class="when num">${x.a}~${x.b}${x.l ? ', ' + esc(x.l) : ''}</span>` : '<b class="big">오늘 남은 일정이 없어요</b>'}${strip(all, nm)}
     <div class="evs">${ad.map((e) => ln('종일', e.title, e.loc)).join('')}${rest.map((e) => e.w && e.s <= nm ? ln('근무', e.b + '까지') : ln(e.a, e.t, e.l)).join('')}${ln('내일', tomorrowTxt())}</div></section>`;
 }
 function phoneHtml() { const c = checks(); ALL = c; const p = phase();
-  return (p === 'night' ? `<section class="card" id="sec-night"><p class="lead">회고할 시간이에요</p><p class="mute">오늘 하루는 듀엣에서 이어 써요.</p></section>` : '') + nowS() + briefHtml(p !== 'brief') + todoS(c) + careS(c) + linksS(); }
+  return (p === 'night' ? `<section class="card" id="sec-night"><p class="lead">회고할 시간이에요</p><p class="mute">오늘 하루는 듀엣에서 이어 써요.</p></section>` : '') + nowS() + briefHtml(p !== 'brief') + linksS() + todoS(c) + careS(c); }
 // 넓은 화면
 function deskHtml() { const c = checks(); ALL = c; return `<div class="desk"><div class="col">${flowDay()}</div><div class="col">${linksS()}${careS(c)}</div><div class="col">${todoS(c)}${briefHtml()}</div></div>`; }
 const ADD = '<form class="add" id="todoF"><input id="todoIn" aria-label="할 일 넣기" placeholder="할 일 한 줄 넣기" maxlength="200" autocomplete="off" enterkeyhint="done"><button type="submit">넣기</button></form>';
@@ -203,16 +213,16 @@ const one = (s) => { for (const l of lines(s)) { const t = l.replace(/^[-•]\s*
 // short: 아침이 지나면 첫 줄만 보이고 나머지는 접음
 function briefHtml(short) {
   const b = D.brief;
-  if (!b) return `<section class="card" id="sec-brief" data-s="brief"><h2>아침 브리핑</h2><p class="mute">오늘 브리핑이 아직 없어요. 근무일엔 출근 준비 전에, 휴무일엔 오전에 와요.</p></section>`;
+  if (!b) return `<section class="card" id="sec-brief" data-s="brief"><h2>${ic('sun')}아침 브리핑</h2><p class="mute">오늘 브리핑이 아직 없어요. 근무일엔 출근 준비 전에, 휴무일엔 오전에 와요.</p></section>`;
   const mind = D.mind ? `<div class="rt"><b>어제 정한 마음가짐</b><div class="prose">${esc(unesc(D.mind))}</div></div>` : '';
-  const F = [['지금 챙길 것', '챙길 것'], ['날씨', '날씨'], ['응원', '응원'], ['개인 요약', '개인'], ['중요 메일', '메일'], ['주요 뉴스 요약', '뉴스'], ['뉴스', '뉴스 자세히'], ['금융 이슈 요약', '금융'], ['금융', '금융 자세히'], ['이번 주 앞', '이번 주'], ['알아만 둘 것', '알아 둘 것']];
+  const F = [['지금 챙길 것', '챙길 것', 'bell', 'mile'], ['날씨', '날씨', 'weather', 'water'], ['응원', '응원', 'heart', 'skin'], ['개인 요약', '개인', 'user', 'pill'], ['중요 메일', '메일', 'mail', 'todo'], ['주요 뉴스 요약', '뉴스', 'news', 'sleep'], ['뉴스', '뉴스 자세히', 'news', 'sleep'], ['금융 이슈 요약', '금융', 'chart', 'money'], ['금융', '금융 자세히', 'chart', 'money'], ['이번 주 앞', '이번 주', 'cal', 'habit'], ['알아만 둘 것', '알아 둘 것', 'note', 'sleep']];
   // 요약 칸이 있으면 자세히 칸은 요약 칸 펼침 안에 붙여요
   const pair = { '주요 뉴스 요약': '뉴스', '금융 이슈 요약': '금융' };
   const rows = F.filter(([k]) => !Object.values(pair).includes(k) || !b[Object.keys(pair).find((x) => pair[x] === k)]).filter(([k]) => String(b[k] || '').trim());
-  const list = rows.map(([k, lab]) => { const more = pair[k] ? lines(b[pair[k]]) : []; const ls = lines(b[k]);
-      return `<details class="bf" data-k="b${esc(k)}"><summary><span class="k">${esc(lab)}</span><span class="one">${esc(one(b[k]))}</span>${CHEV}</summary><div class="full">${ls.map(briefItem).join('')}${more.length ? '<p class="src">자세히</p>' + more.map(briefItem).join('') : ''}</div></details>`; });
-  return `<section class="card fill" id="sec-brief" data-s="brief"><h2>아침 브리핑<a class="r" href="${esc(b.url)}" target="_blank" rel="noopener">노션에서 보기</a></h2>${mind}` +
-    (short && list.length > 1 ? `${list[0]}<details class="more bmore" data-k="bmore"><summary>${list.length - 1}개 더 보기</summary>${list.slice(1).join('')}</details>` : list.join('')) + `</section>`;
+  const list = rows.map(([k, lab, g, c]) => { const more = pair[k] ? lines(b[pair[k]]) : []; const ls = lines(b[k]);
+      return `<details class="bf" data-k="b${esc(k)}"><summary><span class="k k-${c}">${ic(g)}<span>${esc(lab)}</span></span><span class="one">${esc(one(b[k]))}</span>${CHEV}</summary><div class="full">${ls.map(briefItem).join('')}${more.length ? '<p class="src">자세히</p>' + more.map(briefItem).join('') : ''}</div></details>`; });
+  return `<section class="card fill" id="sec-brief" data-s="brief"><h2>${ic('sun')}아침 브리핑<a class="r" href="${esc(b.url)}" target="_blank" rel="noopener">노션에서 보기</a></h2>${mind}` +
+    (short && list.length > 4 ? `${list.slice(0, 3).join('')}<details class="more bmore" data-k="bmore"><summary>${list.length - 3}개 더 보기</summary>${list.slice(3).join('')}</details>` : list.join('')) + `</section>`;
 }
 function tomorrowTxt() {
   const w = D.tomorrow.work, c = D.cal?.tomorrow, f = c?.find((e) => !e.allDay) || c?.[0], t = f ? (f.allDay ? f.title : `${f.start} ${f.title}`) : '';

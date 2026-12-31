@@ -1,0 +1,16 @@
+// 칸마다 정해 둔 그림과 색. 색 이름(k-…)의 값은 app.css 맨 위에 있어요. 색만으로 뜻을 전하지 않게 늘 글자와 같이 써요
+const P = {
+  mind: '<path d="M6 4h12v17l-6-4-6 4z"/>', bell: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', weather: '<path d="M7 18.5a4 4 0 0 1-.4-8A5.5 5.5 0 0 1 17.2 9.6 4.5 4.5 0 0 1 17 18.500z"/>',
+  heart: '<path d="M12 20S4 15 4 9.500A4.3 4.3 0 0 1 12 7.500a4.3 4.3 0 0 1 8 2C20 15 12 20 12 20z"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20c1-4 4-5.5 7.5-5.500s6.5 1.5 7.5 5.5"/>', mail: '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 8 8 5.500L20 8"/>',
+  news: '<path d="M4 5h13v12.500a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2zM17 9h3v8.500a1.5 1.5 0 0 1-3 0M7.5 9h6M7.5 13h6"/>', chart: '<path d="M4 4v16h16M8 15l4-4 3 2.500L20 8"/>', cal: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8 3v4M16 3v4"/>', note: '<path d="M6 3.500h8l4 4v13H6zM9.5 12h5M9.5 16h5"/>',
+  check: '<path d="m4 12.5 5 5L20 6.5"/>', sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.400M18.4 5.6 17 7M7 17l-1.4 1.4"/>', moon: '<path d="M20 14.500A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.500z"/>',
+  pill: '<rect x="2.5" y="7.5" width="19" height="9" rx="4.5" transform="rotate(-45 12 12)"/><path d="m8.8 8.8 6.4 6.4"/>', leaf: '<path d="M5 19C4 10 9 4.5 20 4c.5 11-5 16-14 14.500M5 20c2-5 5-8 9-10"/>', drop: '<path d="M12 3.500c4 4.5 6 7.5 6 10.500a6 6 0 0 1-12 0c0-3 2-6 6-10.500z"/>', tablet: '<circle cx="12" cy="12" r="7.5"/><path d="m7 14.5 10-5"/>',
+  loop: '<path d="M4.5 11a7.5 7.5 0 0 1 13-4L20 9.500M20 4.500v5h-5M19.5 13a7.5 7.5 0 0 1-13 4L4 14.500M4 19.500v-5h5"/>', book: '<path d="M12 6c-2-1.5-5-2-8-1.500v14c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.500v-14c-3-.5-6 0-8 1.500zM12 6v14"/>', walk: '<circle cx="13" cy="4.5" r="1.8"/><path d="m8 21 3-6-1.5-3.500L11 8l3 2.5 3 1M12.5 13.500l2.5 3 .5 4.500M11 8l-3.5 1.500L6.5 13"/>', body: '<circle cx="12" cy="5" r="2"/><path d="M4 9.5 12 10l8-.5M12 10v5M8.5 21l3.5-6 3.5 6"/>',
+  won: '<circle cx="12" cy="12" r="8.5"/><path d="m7.5 9 2.3 6L12 9.500l2.2 5.5 2.3-6M7 12h10"/>', flag: '<path d="M6 21V4h12l-2.5 4L18 12H6"/>', meal: '<path d="M7 3v7M4.5 3v4.500a2.5 2.5 0 0 0 5 0V3M7 10v11M17 21v-7M17 14c-2.5-1-3-3.5-3-6s1.5-5 3-5z"/>', card: '<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.500h18"/>', face: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.500c1.8 2 5.2 2 7 0M9 9.500v.5M15 9.500v.5"/>',
+};
+export const ic = (n) => `<svg class="gl" viewBox="0 0 24 24" aria-hidden="true">${P[n] || P.check}</svg>`;
+// 약·습관 이름에 어울리는 그림. 모르는 이름은 알약·되풀이 화살표
+const NAMED = [[/한약/, 'leaf'], [/오메가/, 'drop'], [/비타민 ?D/, 'sun'], [/아연|비타민/, 'tablet'], [/산책|걷|걸음|달리|러닝/, 'walk'], [/책|독서|읽/, 'book'], [/스트레칭|운동|요가|폼롤러/, 'body'], [/명상|잠|수면/, 'moon'], [/물/, 'drop'], [/기록|일기|회고/, 'note']];
+export const icOf = (name, other) => ic((NAMED.find(([r]) => r.test(name)) || [, other])[1]);
+// 다 한 만큼 차는 작은 고리
+export const ring = (n, all) => `<svg class="rg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/>${n ? `<circle class="p" cx="12" cy="12" r="9" pathLength="1" stroke-dasharray="${(n / all * 1).toFixed(1)} 1" transform="rotate(-90 12 12)"/>` : ''}</svg>`;

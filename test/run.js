@@ -30,7 +30,7 @@ async function server(at, env = {}) { const p = ++port, c = spawn(DENO, ['run', 
 
   await T('위쪽: 옛 설치본에서도 제목이 iOS 흐림(105pt) 아래, 새 설치본은 여백 없음. 브리핑은 낮에도 위쪽', async () => { const pg = await open(s, AT, 390, 844); assert.equal(await pg.locator('meta[name=apple-mobile-web-app-status-bar-style]').count(), 0);
     const top = (v) => pg.evaluate((v) => { document.documentElement.style.setProperty('--sat', v); return Math.min(...[...document.querySelectorAll('header h1,header .ib')].map((e) => e.getBoundingClientRect().top)); }, v); assert.ok(await top('62px') >= 105); assert.ok(await top('0px') < 24);
-    const o = await pg.evaluate(() => [...document.querySelectorAll('main section:not(.wd)')].map((e) => e.dataset.s)); assert.equal(o[0], 'brief', o.join()); await pg.click('.bmore>summary'); assert.ok(await pg.locator('.bmore .bf').first().isVisible()); await pg.context().close(); });
+    const o = await pg.evaluate(() => [...document.querySelectorAll('main section')].map((e) => e.dataset.s)); assert.equal(o[1], 'brief', o.join()); await pg.click('.bmore>summary'); assert.ok(await pg.locator('.bmore .bf').first().isVisible()); await pg.context().close(); });
   await T('할 일 한 줄: 화면에 바로, 노션에는 한 줄만, 넣자마자 체크해도 저장', async () => {
     const pg = await open(s, AT, 1440, 900); await s.ctl('slow=300'); const n0 = (await s.ctl()).posts;
     await pg.fill('#todoIn', '우유 사기'); await pg.keyboard.press('Enter'); await pg.keyboard.press('Enter');

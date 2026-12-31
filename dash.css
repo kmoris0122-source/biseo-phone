@@ -111,6 +111,8 @@ html[data-sky=day]{--wall:radial-gradient(56% 24% at 78% 4%,light-dark(#fff,#2f5
 html[data-sky=eve]{--wall:radial-gradient(70% 24% at 100% 30%,light-dark(#d5e1f6,#39559b) 0,transparent),radial-gradient(80% 26% at 0 74%,light-dark(#a3b9e3,#24407f) 0,transparent),linear-gradient(light-dark(#a6bce4,#101b3f),light-dark(#bccdec,#1a2a57) 45%,light-dark(#afc3e8,#101a38))}
 html[data-sky=night]{--wall:radial-gradient(50% 24% at 88% 4%,#33487c 0,transparent),radial-gradient(70% 26% at 0 64%,#263a72 0,transparent),linear-gradient(#0b1230,#172450 50%,#0e1634)}
 body::before{background:var(--wall)}
+/* 홈 화면 앱: 화면 위 끝에 불투명한 띠가 있어야 iOS가 흐림 대신 이 색을 칠해요(폭 100%, 높이 10px 초과) */
+:root{--sat:env(safe-area-inset-top)}#edge{display:none}@media (display-mode:standalone) and (max-width:899px){#edge{display:block;position:fixed;inset:0 0 auto;height:12px;z-index:3;background-color:light-dark(#8dbdf5,#163966)}html[data-sky=morning] #edge{background-color:light-dark(#9cc1ef,#1a2e58)}html[data-sky=eve] #edge{background-color:light-dark(#a6bce4,#101b3f)}html[data-sky=night] #edge{background-color:#0b1230}body{padding-top:4px}}
 main a{color:var(--ta)}
 /* 내용 카드 */
 .glass{background:var(--paper);border:0;border-radius:22px;box-shadow:var(--paper-edge);color:var(--fg)}
@@ -124,7 +126,7 @@ nav#nav{background:var(--lg),light-dark(#e2efff99,#14214599);border:0;box-shadow
 header .ib,.hubbtn,.mnav .ib{border-radius:14px}header .ib:active,.hubbtn:active,#nav button:active{transform:scale(.95)}header .ib,.hubbtn,#nav button,.tog,.wd{transition:transform .16s}
 .wd:active,.tog:active .dial{transform:scale(.97)}
 .badge{background:var(--on-fill);top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;line-height:18px;font-weight:600}.badge,.btn.pri,.cal .td b{color:var(--on)!important}
-header{position:sticky;top:0;z-index:4}header h1{font-size:28px;font-weight:700;line-height:1.2}header h1 small{font-size:15px;color:var(--mute);line-height:1.4}
+header h1{font-size:28px;font-weight:700;line-height:1.2}header h1 small{font-size:15px;color:var(--mute);line-height:1.4}
 /* 위젯 */
 .wds{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
 .wd{margin:0!important;padding:14px 16px!important;text-align:left;display:flex;flex-direction:column;min-width:0;font-size:inherit}button.wd{cursor:pointer}button.wd:hover{filter:brightness(1.03)}
@@ -146,7 +148,7 @@ header{position:sticky;top:0;z-index:4}header h1{font-size:28px;font-weight:700;
 .tag.late{border:0;padding:0;font-size:13px}.tag{background:none;color:var(--ta);padding:0;font-weight:600}
 .add{border:0;background:var(--fill);box-shadow:inset 0 1px 3px var(--sh);border-radius:13px;margin-top:8px}.add:focus-within{box-shadow:0 0 0 2px var(--accent)}.add button{color:var(--ta)}
 .wbar{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}.wbar button{height:44px;border:0;border-radius:10px;background:var(--fill);box-shadow:inset 0 1px 3px var(--sh)}.wbar button.on{background:var(--on-fill);box-shadow:inset 0 1px 1px #ffffff8c}
-.bf .k{margin:0}[data-s=brief] .rt{padding-top:0}.rt b{color:var(--ta)}
+.bmore>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:14px;color:var(--ta)}.bf .k{margin:0}[data-s=brief] .rt{padding-top:0}.rt b{color:var(--ta)}
 .tmrw{margin:8px 0 0;font-size:15px}.tmrw span{color:var(--mute);margin-right:8px}
 .ln::before{background:var(--line)}.ln.cur{color:var(--fg)}.ln.cur i{background:var(--fg);box-shadow:none}
 .bars i{border-radius:7px 7px 3px 3px}.meter{height:12px;border-radius:6px;background:var(--fill)}.meter i{border-radius:6px}.hb i{border-radius:3px 6px 6px 3px}.hb i,.meter i:not(.over),.bars .last i{background:var(--on-fill)}.btn.pri{background:var(--on-fill);border:0}
@@ -161,8 +163,8 @@ header{position:sticky;top:0;z-index:4}header h1{font-size:28px;font-weight:700;
 /* 달력 */
 .cal .td b{background:var(--accent);border-radius:8px}.calcard.glass{padding:0}
 @media (max-width:899px){
- header{margin:0 -16px;padding:calc(env(safe-area-inset-top) + 8px) 16px 12px}body{padding-top:0;padding-bottom:calc(env(safe-area-inset-bottom) + 92px)}
- header::before{content:"";position:absolute;inset:0 0 -12px;z-index:-1;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);-webkit-mask:linear-gradient(#000 55%,transparent);mask:linear-gradient(#000 55%,transparent)}
+ /* 옛 설치본(inset 62)은 시스템 흐림이 105pt까지 내려와 제목을 그 아래에 둠. 새로 추가한 앱은 inset이 0 */
+ header{padding:calc(var(--sat)*1.6 + 8px) 0 12px}body{padding-top:0;padding-bottom:calc(env(safe-area-inset-bottom) + 92px)}
  nav#nav{left:0;right:0;bottom:0;border-radius:26px 26px 0 0;padding:6px 8px max(8px,calc(env(safe-area-inset-bottom) - 8px));gap:0}
  #nav button{border:0;border-radius:16px;min-height:50px;font-size:12px;font-weight:500;gap:2px;color:var(--mute)}#nav svg{width:23px;height:23px;stroke-width:1.9}
  #nav [aria-current=page]{background:var(--btn);box-shadow:var(--btn-edge);color:var(--ta)}

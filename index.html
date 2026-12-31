@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#163966" media="(prefers-color-scheme:dark)">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!-- status-bar-style는 쓰지 않아요: black-translucent면 iOS 26부터 화면 위 105pt쯤을 시스템이 흐리게 덮어요 -->
 <meta name="apple-mobile-web-app-title" content="비서">
 <title>비서</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -168,9 +168,10 @@ ol.how li{margin:4px 0}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<link rel="stylesheet" href="dash.css?v=3">
+<link rel="stylesheet" href="dash.css?v=4">
 </head>
 <body>
+<div id="edge" aria-hidden="true"></div>
 <div class="app">
 <nav id="nav" aria-label="화면" hidden></nav>
 <div class="wrap">
@@ -340,8 +341,8 @@ function nextW() {
     <span class="daybar" aria-hidden="true">${wk ? seg(wk, 'w') : ''}${ev.map((e) => seg(e, 'e')).join('')}<u style="left:${y(nm)}%"></u></span><span class="dayx num" aria-hidden="true">${[...new Set([from, 720, 1080, 1440])].filter((n) => n >= from && (n === from || n - from > 100)).map((n) => `<span style="left:${y(n)}%">${n === 1440 ? 24 : n / 60}시</span>`).join('')}</span></button>`;
 }
 const dayList = () => `<section class="glass" data-s="day" id="sec-today">${hd('day', '하루')}${dayHtml()}<p class="tmrw"><span>내일</span> ${esc(tomorrowTxt())}</p></section>`;
-function phoneHtml() { const c = checks(); ALL = c; const b = briefHtml(), p = phase(), n = p === 'night';
-  return (n ? `<section class="glass" id="sec-night"><p class="lead">회고할 시간이에요</p><p class="mute">오늘 하루는 듀엣에서 이어 써요.</p></section>` : '') + `<div class="wds">${nextW()}${ringW(c)}${todoW(c)}${moneyW()}${healthW()}</div>` + (p === 'brief' ? b : '') + pillS(c) + habitS(c) + waterS(c) + todoS(c) + skinS(c) + dayList() + (p === 'brief' ? '' : b); }
+function phoneHtml() { const c = checks(); ALL = c; const p = phase(), n = p === 'night', b = briefHtml(p !== 'brief');
+  return (n ? `<section class="glass" id="sec-night"><p class="lead">회고할 시간이에요</p><p class="mute">오늘 하루는 듀엣에서 이어 써요.</p></section>` : '') + `<div class="wds">${nextW()}${ringW(c)}${todoW(c)}${moneyW()}${healthW()}</div>` + b + pillS(c) + habitS(c) + waterS(c) + todoS(c) + skinS(c) + dayList(); }
 // 넓은 화면
 function deskHtml() { const c = checks(); ALL = c; return `<div class="desk"><div class="col">${flowDay()}</div><div class="col"><div class="wds">${ringW(c)}${healthW()}</div>${pillS(c)}${habitS(c)}${waterS(c)}${skinS(c)}</div><div class="col"><div class="wds">${moneyW()}${mileW()}</div>${todoS(c)}${briefHtml()}</div></div>`; }
 function dayHtml() {
@@ -360,7 +361,8 @@ function briefItem(l) {
   return `<p>${linkHtml(rest[0] || '')}${rest.length > 1 ? `<br><span class="src">${linkHtml(rest.slice(1).join(' · '))}</span>` : ''}${link ? ` <a href="${esc(link)}" target="_blank" rel="noopener">원문</a>` : ''}</p>`;
 }
 const one = (s) => { for (const l of lines(s)) { const t = l.replace(/^[-•]\s*/, '').split('|').map((x) => x.trim()).find((x) => x && !/^https?:\/\//.test(x)); if (t) return t; } return ''; };
-function briefHtml() {
+// short: 아침이 지나면 첫 줄만 보이고 나머지는 접음
+function briefHtml(short) {
   const b = D.brief;
   if (!b) return `<section class="glass" id="sec-brief" data-s="brief"><h2>${ic('brief')}아침 브리핑</h2><p class="mute">오늘 브리핑이 아직 없어요. 근무일엔 출근 준비 전에, 휴무일엔 오전에 와요.</p></section>`;
   const mind = D.mind ? `<div class="rt"><b>어제 정한 마음가짐</b><div class="prose">${esc(unesc(D.mind))}</div></div>` : '';
@@ -368,9 +370,10 @@ function briefHtml() {
   // 요약 칸이 있으면 자세히 칸은 요약 칸 펼침 안에 붙여요
   const pair = { '주요 뉴스 요약': '뉴스', '금융 이슈 요약': '금융' };
   const rows = F.filter(([k]) => !Object.values(pair).includes(k) || !b[Object.keys(pair).find((x) => pair[x] === k)]).filter(([k]) => String(b[k] || '').trim());
+  const list = rows.map(([k, lab]) => { const more = pair[k] ? lines(b[pair[k]]) : []; const ls = lines(b[k]);
+      return `<details class="bf" data-k="b${esc(k)}"><summary><span class="k">${esc(lab)}</span><span class="one">${esc(one(b[k]))}</span><span class="chev" aria-hidden="true">›</span></summary><div class="full">${ls.map(briefItem).join('')}${more.length ? '<p class="src">자세히</p>' + more.map(briefItem).join('') : ''}</div></details>`; });
   return `<section class="glass fill" id="sec-brief" data-s="brief"><h2>${ic('brief')}아침 브리핑<a class="r t13 mute" href="${esc(b.url)}" target="_blank" rel="noopener">노션</a></h2>${mind}` +
-    rows.map(([k, lab]) => { const more = pair[k] ? lines(b[pair[k]]) : []; const ls = lines(b[k]);
-      return `<details class="bf" data-k="b${esc(k)}"><summary><span class="k">${esc(lab)}</span><span class="one">${esc(one(b[k]))}</span><span class="chev" aria-hidden="true">›</span></summary><div class="full">${ls.map(briefItem).join('')}${more.length ? '<p class="src">자세히</p>' + more.map(briefItem).join('') : ''}</div></details>`; }).join('') + `</section>`;
+    (short && list.length > 1 ? `${list[0]}<details class="bmore" data-k="bmore"><summary>나머지 ${list.length - 1}개 보기</summary>${list.slice(1).join('')}</details>` : list.join('')) + `</section>`;
 }
 function tomorrowTxt() {
   const w = D.tomorrow.work, c = D.cal?.tomorrow, f = c?.find((e) => !e.allDay) || c?.[0], t = f ? (f.allDay ? f.title : `${f.start} ${f.title}`) : '';

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f2f4f7" media="(prefers-color-scheme:light)">
-<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme:dark)">
+<meta name="theme-color" content="#f2f4f6" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#101012" media="(prefers-color-scheme:dark)">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <!-- status-bar-style는 쓰지 않아요: black-translucent면 iOS 26부터 화면 위 105pt쯤을 시스템이 흐리게 덮어요 -->
@@ -56,7 +56,7 @@ async function api(path, body) {
   const j = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error(j.error || ('서버 오류 ' + r.status)); e.status = r.status; throw e; } return j;
 }
 const kstNow = () => { const k = new Date(Date.now() + 9 * 36e5); return { h: k.getUTCHours(), min: k.getUTCHours() * 60 + k.getUTCMinutes() }; };
-function setNight() { const h = kstNow().h, n = h >= 22 || h < 5; document.documentElement.classList.toggle('night', n); document.querySelectorAll('meta[name=theme-color]').forEach((m, i) => { m.content = n ? '#0c1222' : ['#f2f4f7', '#0f1115'][i]; }); }
+function setNight() { const h = kstNow().h, n = h >= 22 || h < 5; document.documentElement.classList.toggle('night', n); document.querySelectorAll('meta[name=theme-color]').forEach((m, i) => { m.content = n ? '#0c1222' : ['#f2f4f6', '#101012'][i]; }); }
 // 하루 기준이 새벽 2시라 0~2시는 24~26시로 셈
 const nowMin = () => { const k = kstNow(); return k.min + (k.h < 2 ? 1440 : 0); };
 
@@ -143,7 +143,7 @@ function nowNext() { const nm = nowMin(), ev = (D.cal?.today || []).filter((e) =
 // 시간 비례 하루: 시각이 곧 위치라 빈 시간이 보임
 function flowDay() {
   const nm = nowMin(), w = D.work, all = (D.cal?.today || []), ev = all.filter((e) => !e.allDay).map((e) => ({ s: mm(e.start), e: Math.max(mm(e.end), mm(e.start) + 30), t: e.title, l: e.loc, a: e.start, b: e.end })).sort((a, b) => a.s - b.s);
-  const st = [...ev.map((e) => e.s), w.work && w.start ? mm(w.start) : 1440, 540, nm], from = Math.floor(Math.min(...st) / 60) * 60, to = Math.max(1440, Math.ceil(Math.max(nm, ...ev.map((e) => e.e)) / 60) * 60), y = (n) => ((n - from) / (to - from) * 100).toFixed(2);
+  const st = [...ev.map((e) => e.s), w.work && w.start ? mm(w.start) : 1320, 540, nm], from = Math.floor(Math.min(...st) / 60) * 60, to = Math.max(1320, Math.ceil(Math.max(nm + 30, w.work && w.end ? mm(w.end) : 0, ...ev.map((e) => e.e)) / 60) * 60), y = (n) => ((n - from) / (to - from) * 100).toFixed(2);
   const ends = []; for (const e of ev) { let c = ends.findIndex((x) => x <= e.s); if (c < 0) c = ends.length; ends[c] = e.e; e.c = c; } for (const e of ev) e.n = Math.max(...ev.filter((o) => o.s < e.e && o.e > e.s).map((o) => o.c)) + 1;
   let h = ''; for (let t = Math.ceil(from / 180) * 180; t <= to; t += 180) if (Math.abs(t - nm) > 25) h += `<span class="hr num" style="top:${y(t)}%">${hhmm(t)}</span>`;
   if (w.work && w.start && w.end) h += `<div class="wkb" style="top:${y(mm(w.start))}%;height:${(mm(w.end) - mm(w.start)) / (to - from) * 100}%"><span class="num">근무 ${w.start}~${w.end}</span></div>`;
@@ -187,7 +187,7 @@ function nowS() {
 function phoneHtml() { const c = checks(); ALL = c; const p = phase();
   return (p === 'night' ? `<section class="card" id="sec-night"><p class="lead">회고할 시간이에요</p><p class="mute">오늘 하루는 듀엣에서 이어 써요.</p></section>` : '') + nowS() + briefHtml(p !== 'brief') + todoS(c) + careS(c) + linksS(); }
 // 넓은 화면
-function deskHtml() { const c = checks(); ALL = c; return `<div class="desk"><div class="col">${flowDay()}</div><div class="col">${careS(c)}${linksS()}</div><div class="col">${todoS(c)}${briefHtml()}</div></div>`; }
+function deskHtml() { const c = checks(); ALL = c; return `<div class="desk"><div class="col">${flowDay()}</div><div class="col">${linksS()}${careS(c)}</div><div class="col">${todoS(c)}${briefHtml()}</div></div>`; }
 const ADD = '<form class="add" id="todoF"><input id="todoIn" aria-label="할 일 넣기" placeholder="할 일 한 줄 넣기" maxlength="200" autocomplete="off" enterkeyhint="done"><button type="submit">넣기</button></form>';
 function lines(s) { return unesc(s).split('\n').map((x) => x.trim()).filter((x) => x && !/^[-•|\s]*$/.test(x)); }
 function briefItem(l) {

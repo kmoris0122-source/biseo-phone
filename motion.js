@@ -3,13 +3,35 @@ const still = matchMedia('(prefers-reduced-motion: reduce)'), OUT = 'cubic-bezie
 const go = (el, frames, ms, easing = OUT) => el && !still.matches && el.animate ? el.animate(frames, { duration: ms, easing }) : null;
 export const swap = { next: 0 }; // 다음에 그릴 때 화면이 들어올 쪽: 1 오른쪽에서, -1 왼쪽에서
 
-// 화면이 바뀜: 메뉴 순서대로 옆에서 들어오고, 막대와 고리가 0에서 차오름
-export function enter(main, dir, full) {
-  go(main, [{ opacity: 0, transform: `translateX(${dir * 28}px)` }, { opacity: 1, transform: 'none' }], 280);
-  if (!full) return;
+// 화면이 바뀜: 옛 화면을 떼어 그 자리에 고정해 두고, 새 화면과 한 장씩 나란히 밀려 바뀜(장부 앱과 같음). 맥은 짧게 밀며 사라짐
+let fx = null;
+export function clearFx() { if (!fx) return; const f = fx; fx = null; f.an.forEach((a) => a.cancel()); f.ghost.remove(); }
+export function page(main, dir, change) {
+  clearFx(); if (!dir || still.matches || !main.animate || !main.firstChild) return change();
+  const r = main.getBoundingClientRect(), c = getComputedStyle(main), g = document.createElement('div'), T = { duration: 280, easing: 'cubic-bezier(.25,.8,.25,1)' };
+  g.className = 'ghost'; g.setAttribute('aria-hidden', 'true'); g.inert = true;
+  g.style.cssText = `top:${r.top}px;left:${r.left}px;width:${r.width}px;height:${r.height}px;display:${c.display};flex-direction:${c.flexDirection};gap:${c.gap}`;
+  while (main.firstChild) g.append(main.firstChild); document.body.append(g); change();
+  const w = r.width > 640 ? 96 : r.width + 16, far = r.width > 640;
+  const an = far ? [g.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-dir * w}px)` }], { duration: 160, easing: 'ease-out', fill: 'forwards' }), main.animate([{ opacity: 0, transform: `translateX(${dir * w}px)` }, { opacity: 1, transform: 'none' }], { duration: 300, delay: 50, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' })]
+    : [g.animate([{ transform: 'none' }, { transform: `translateX(${-dir * w}px)` }], { ...T, fill: 'forwards' }), main.animate([{ transform: `translateX(${dir * w}px)` }, { transform: 'none' }], T)];
+  const f = fx = { ghost: g, an }; an[1].onfinish = () => { if (fx === f) clearFx(); };
+}
+export const nudge = (el, dir) => go(el, [{ transform: `translateX(${dir * 24}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], 240);
+export const fade = (el) => go(el, [{ opacity: 0 }, { opacity: 1 }], 200);
+export const cardIn = (el, dir) => go(el, [{ opacity: 0, transform: `translateX(${dir * 40}px)` }, { opacity: 1, transform: 'none' }], 220);
+// 막대와 고리가 0에서 차오름
+export function grow(main) {
   main.querySelectorAll('.bars i,.spk i').forEach((e) => go(e, [{ transform: 'scaleY(0)' }, { transform: 'none' }], 480));
   main.querySelectorAll('.hb i,.meter i,.gauge i,.tr i').forEach((e) => go(e, [{ transform: 'scaleX(0)' }, { transform: 'none' }], 480));
 }
+// 숫자가 바뀌면 옛 값에서 새 값으로 셈. 처음 읽을 때는 하지 않음
+const seen = {};
+export function count(main, fmt) { main.querySelectorAll('[data-count]').forEach((e) => { const k = e.dataset.count, to = Number(e.dataset.v), from = seen[k], end = e.textContent, t0 = performance.now(); seen[k] = to; if (from == null || from === to || still.matches) return;
+  const f = (t) => { const p = Math.min(1, Math.max(0, (t - t0) / 300)); e.textContent = p < 1 ? fmt[e.dataset.f](Math.round(from + (to - from) * (1 - (1 - p) ** 3))) : end; if (p < 1 && e.isConnected) requestAnimationFrame(f); }; f(t0); }); }
+// 다 한 할 일은 접히며 사라지고, 새로 넣은 줄은 잠깐 밝아짐
+export const fold = (rows, then) => { const l = rows.map((e) => go(e, [{ height: e.offsetHeight + 'px', minHeight: 0, opacity: 1 }, { height: 0, minHeight: 0, paddingTop: 0, paddingBottom: 0, opacity: 0 }], 200)).filter(Boolean); if (!l.length) return then(); rows.forEach((e) => { e.style.overflow = 'hidden'; }); l[0].onfinish = l[0].oncancel = then; };
+export const flash = (el) => go(el, [{ backgroundColor: 'var(--accent-bg)' }, { backgroundColor: 'transparent' }], 700);
 // 같은 화면을 다시 그림: 자리가 바뀐 줄과 카드가 옛 자리에서 미끄러져 옴
 const spots = (main) => [...main.querySelectorAll('section[data-s],.tiles,[data-key]')].filter((e) => e.offsetParent);
 const name = (e) => e.dataset.key || 's:' + (e.dataset.s || 'tiles');

@@ -7,7 +7,7 @@
   --accent:light-dark(#2b5fd9,#86a8ff); --accent-bg:light-dark(#eaf0fd,#232f4d); --soft:light-dark(#c6d6f8,#38497a); --on:light-dark(#fff,#101012);
   --warn:light-dark(#c2410c,#ff9d73); --hov:light-dark(#f7f8fa,#23252b);
   --sat:env(safe-area-inset-top); --sab:env(safe-area-inset-bottom);
-  font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif;
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif;
 }
 html.night{color-scheme:dark;--bg:#0c1222;--card:#161e33;--in:#212b45;--line:#253049;--hov:#1b253d}
 *{box-sizing:border-box}
@@ -139,7 +139,7 @@ input.in{width:100%;min-height:48px;padding:8px 16px;border:0;border-radius:12px
 ol.how{margin:8px 0 12px;padding-left:20px;font-size:15px}ol.how li{margin:4px 0}
 .sw{display:flex;align-items:center;gap:12px;min-height:44px;padding:8px 0}.btn~.sw{margin-top:8px}.sw span{flex:1}.sw input{width:44px;height:28px;accent-color:var(--accent)}
 .skel{height:16px;margin:10px 0;border-radius:6px;background:var(--in)}
-#toast{position:fixed;left:50%;bottom:calc(var(--sab) + 76px);transform:translateX(-50%);max-width:calc(100% - 32px);padding:12px 16px;border-radius:12px;background:light-dark(#2a303b,#e6e9ef);color:light-dark(#fff,#15181e);font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}#toast.show{opacity:1}
+#toast{position:fixed;left:50%;bottom:calc(var(--sab) + 76px);transform:translate(-50%,12px);max-width:calc(100% - 32px);padding:12px 16px;border-radius:12px;background:light-dark(#2a303b,#e6e9ef);color:light-dark(#fff,#15181e);font-size:15px;opacity:0;transition:opacity .2s,transform .24s cubic-bezier(.22,.8,.3,1);pointer-events:none;z-index:9}#toast.show{opacity:1;transform:translateX(-50%)}
 
 /* 아래 탭 */
 #nav{position:fixed;inset:auto 0 0;z-index:5;display:flex;padding:4px 8px max(4px,calc(var(--sab) - 8px));background:var(--card);border-top:1px solid var(--line)}
@@ -152,6 +152,11 @@ ol.how{margin:8px 0 12px;padding-left:20px;font-size:15px}ol.how li{margin:4px 0
   html:is([data-scr=cal],[data-scr=money],[data-scr=health],[data-scr=log]) header>:is(.ib,.hubbtn){display:none}
 }
 @media (max-width:360px){header h1{font-size:21px}}
+
+/* 누르는 동안 살짝 줄어들고, 떼면 돌아옴. 나머지 움직임은 motion.js */
+.row,.lk,.btn,.ib,.hubbtn,#nav svg,.add button,.wbar button,.cal button,summary{transition:transform .18s cubic-bezier(.22,.8,.3,1),background-color .15s,opacity .15s}
+:is(.row,.lk):active{transform:scale(.98)}:is(.tog,.btn,.wbar button,.cal button,.add button):active,#nav button:active svg{transform:scale(.92)}:is(.ib,.hubbtn):active{transform:scale(.94)}summary:active{opacity:.6}
+.bars i{transform-origin:bottom}.hb i,.meter i{transform-origin:left}
 
 /* 맥 */
 @media (min-width:900px){

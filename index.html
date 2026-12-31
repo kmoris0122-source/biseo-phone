@@ -13,8 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png?v=1">
 <link rel="icon" href="icon-192.png?v=1">
-<link rel="stylesheet" href="fonts/pretendard.css?v=1">
-<link rel="stylesheet" href="app.css?v=1">
+<link rel="stylesheet" href="app.css?v=2">
 </head>
 <body>
 <div id="edge" aria-hidden="true"></div>
@@ -34,6 +33,7 @@
 <div id="toast" role="status" aria-live="polite"></div>
 <script type="module">
 import { skPlan, skPm, skTitle, SK_AM, pillState, pillList } from './skin.js?v=1';
+import { rects, slideFrom, enter, swap, tapped, unfold } from './motion.js?v=1';
 import { esc, won, man, WD, md, mdk, dayDiff, unesc } from './util.js?v=1';
 import { calView, moneyViewHtml, healthView, healthNow, logView } from './views.js?v=2';
 const API = 'https://cwyvuiwfrkelnmpmynzk.supabase.co/functions/v1/biseo-phone';
@@ -78,8 +78,11 @@ function render(force) {
   const main = $('#main'), key = tab + view, same = main.dataset.at === key;
   const open = {}, tops = {}, val = box?.value || '', foc = box && document.activeElement === box;
   if (same) { main.querySelectorAll('details[data-k]').forEach((d) => { open[d.dataset.k] = d.open; }); main.querySelectorAll('[data-s]').forEach((e) => { tops[e.dataset.s] = e.scrollTop; }); }
+  const old = same && !swap.next && rects(main), sk = !!main.querySelector('[aria-busy]');
   draw(main); main.dataset.at = key;
+  const full = !main.querySelector('[aria-busy]');
   if (same) { main.querySelectorAll('details[data-k]').forEach((d) => { if (d.dataset.k in open) d.open = open[d.dataset.k]; }); main.querySelectorAll('[data-s]').forEach((e) => { if (tops[e.dataset.s]) e.scrollTop = tops[e.dataset.s]; }); }
+  if (swap.next) { enter(main, swap.next, full); swap.next = 0; } else if (sk && full) enter(main, 0, true); else if (old) slideFrom(main, old);
   const nb = $('#todoIn'); if (nb && val) nb.value = val; if (nb && foc) nb.focus({ preventScroll: true });
 }
 function draw(main) {
@@ -327,13 +330,13 @@ function doAct(key, act) {
   if (act.op === 'water') Q = Q.filter((q, i) => q.act.op !== 'water' || (flushQ.busy && i === 0));
   Q.push({ key, act, at: Date.now() }); localStorage.setItem('bp-queue', JSON.stringify(Q));
   JUST[key] = Date.now(); clearTimeout(doAct.t); doAct.t = setTimeout(() => render(true), 1600);
-  applyLocal(act); render(true); flushQ();
+  applyLocal(act); render(true); tapped($('#main'), key, act); flushQ();
   if (!navigator.onLine) toast('인터넷이 연결되면 보낼게요');
 }
 document.addEventListener('click', (e) => {
   const t = e.target.closest('[data-key],[data-water],[data-wset],[data-back],[data-v],[data-tab],[data-month],[data-day],[data-retry]'); if (!t) return;
   if (t.dataset.tab) { go(t.dataset.tab); return; }
-  if (t.dataset.month) { SEL[tab] = t.dataset.month; SEL.day = ''; render(); loadTab(tab); return; }
+  if (t.dataset.month) { swap.next = t.dataset.month > SEL[tab] ? 1 : -1; SEL[tab] = t.dataset.month; SEL.day = ''; render(); loadTab(tab); return; }
   if (t.dataset.day) { SEL.day = t.dataset.day; render(); $(`[data-day="${SEL.day}"]`)?.focus({ preventScroll: true }); return; }
   if (t.hasAttribute('data-retry')) { loadTab(tab, true); render(); return; }
   if (t.dataset.wset) { doAct('water', { op: 'water', n: Number(t.dataset.wset) }); return; }
@@ -342,13 +345,15 @@ document.addEventListener('click', (e) => {
   if (t.hasAttribute('data-back')) { go(tab); return; }
   if (t.dataset.v) { e.preventDefault(); setView(t.dataset.v); render(); loadTab(tab === 'today' ? 'health' : tab); }
 });
-function go(k) { setView(k === 'today' ? '' : k); history.replaceState(null, '', location.pathname + (k === 'today' ? '' : '?v=' + k)); render(true); scrollTo(0, 0); if (tab === 'today' && !D) load(); else loadTab(tab === 'today' ? 'health' : tab); }
+const order = () => view === 'alerts' || view === 'setup' ? 9 : TABS.findIndex((t) => t[0] === tab);
+function go(k) { const was = order(); setView(k === 'today' ? '' : k); history.replaceState(null, '', location.pathname + (k === 'today' ? '' : '?v=' + k)); swap.next = Math.sign(order() - was); render(true); scrollTo(0, 0); if (tab === 'today' && !D) load(); else loadTab(tab === 'today' ? 'health' : tab); }
 document.addEventListener('submit', (e) => { if (e.target.id !== 'todoF') return; e.preventDefault(); const i = $('#todoIn'), title = i.value.replace(/\s+/g, ' ').trim(); if (!title) return;
   i.value = ''; const rid = 'n-' + crypto.randomUUID(); doAct('todo:' + rid, { op: 'todo_add', title, rid, day: D.day }); });
 document.addEventListener('focusout', (e) => { if (e.target.id === 'todoIn' && render.wait) setTimeout(() => { if (render.wait) render(); }, 0); });
 $('#hub').onclick = () => open(HUB, '_blank');
-$('#goAlerts').onclick = () => { view = 'alerts'; render(); };
-$('#goSet').onclick = () => { view = 'setup'; render(); };
+$('#goAlerts').onclick = () => { view = 'alerts'; swap.next = 1; render(); };
+$('#goSet').onclick = () => { view = 'setup'; swap.next = 1; render(); };
+unfold(document);
 
 // ---------- 불러오기 ----------
 async function load(force) {

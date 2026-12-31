@@ -7,7 +7,7 @@
   --accent:light-dark(#2b5fd9,#86a8ff); --accent-bg:light-dark(#eaf0fd,#232f4d); --soft:light-dark(#c6d6f8,#38497a); --on:light-dark(#fff,#101012);
   --warn:light-dark(#c2410c,#ff9d73); --hov:light-dark(#f7f8fa,#23252b);
   --sat:env(safe-area-inset-top); --sab:env(safe-area-inset-bottom);
-  font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif;
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif;
 }
 html.night{color-scheme:dark;--bg:#0c1222;--card:#161e33;--in:#212b45;--line:#253049;--hov:#1b253d}
 *{box-sizing:border-box}

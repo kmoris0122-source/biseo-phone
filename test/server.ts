@@ -28,6 +28,7 @@ const tables: Record<string, any[]> = {
   "434014e0-261c-8144-94f9-000b7f71f90f": [pg({ "제목": T("주간 리뷰"), "날짜": D(day(-3)), "내용": R(Array(30).fill("- 이번 주 예시 줄이에요").join("\n")), "다음 주 꼭 3가지": R("1. 서류 정리\n2. 치과 예약\n3. 책 한 권") })],
   "42d014e0-261c-815a-8303-000b66e0e024": ["선물 후보: 찻잔, 책", "여행 때 가 볼 식당 두 곳", "치과에서 물어볼 것"].map((t, i) => pg({ "메모": T(t), "내용": R(i === 1 ? "하나는 국숫집\n하나는 빵집" : ""), "갈래": S("기타"), "상태": S("보관") })),
 };
+tables["widget-test"] = [pg({ "이름": T("위젯"), "내용": R("") })];
 const ctl = { fail: "" as string, slow: 0, posts: [] as any[] };
 const plain = (p: any) => p?.title?.map((x: any) => x.plain_text ?? x.text?.content).join("") ?? "";
 async function notion(path: string, init: any) {
@@ -51,7 +52,7 @@ const E = (id: string, date: string, amount: number, category: string, memo: str
 const d0 = day(), first = mon(d0) + "-01";
 const state: Record<string, any[]> = {
   bp_keys: [{ token_hash: await sha("bs-test"), revoked: false }], bp_subs: [], bp_alerts: [{ id: 1, kind: "메일", title: "예시 알림", body: "알림함 예시예요", view: "alerts", link: "", created_at: new Date().toISOString(), sent_at: new Date().toISOString() }],
-  bp_state: [{ k: "notion", v: "ntn_x" }, { k: "tick", v: "t" }, { k: "cals", v: [{ name: "일정", url: "http://cal.test/a.ics" }, { name: "근무", url: "http://cal.test/w.ics" }] },
+  bp_state: [{ k: "notion", v: "ntn_x" }, { k: "tick", v: "t" }, { k: "widget_page", v: tables["widget-test"][0].id }, { k: "cals", v: [{ name: "일정", url: "http://cal.test/a.ics" }, { name: "근무", url: "http://cal.test/w.ics" }] },
     { k: "cfg", v: { work: { 1: ["09:00", "18:00"], 2: ["09:00", "18:00"], 4: ["13:00", "20:00"], 6: ["09:00", "13:00"] }, wake: { 1: 450, 2: 450, 4: 600, 6: 450 }, miles: [["2020-01-01", "지난 일"], [day(20), "예시 일정"]], kcal: 2500 } }],
   docs: [{ owner: OWNER, collection: "settings", id: "main", data: { m4Name: "신한 신용", m2Name: "신한 체크", cardDay: 10, varBudget: 2500000 } },
     { owner: OWNER, collection: "fixed", id: "f1", data: { name: "통신비", amount: 50000, payDay: 15, method: "신한 통장 자동이체" } }, { owner: OWNER, collection: "fixed", id: "f2", data: { name: "구독", amount: 20000, payDay: 21, method: "신한카드" } },
@@ -94,6 +95,6 @@ await import("../supabase/functions/biseo-phone/index.ts");
 const TYPE: Record<string, string> = { html: "text/html", js: "text/javascript", css: "text/css", png: "image/png", webmanifest: "application/json" };
 serve({ port: PORT, hostname: "127.0.0.1", onListen: () => console.log("ready " + PORT) }, async (req) => {
   const u = new URL(req.url); if (u.pathname.startsWith("/functions/v1/biseo-phone")) return fn(req);
-  if (u.pathname === "/ctl") { Object.assign(ctl, Object.fromEntries(u.searchParams)); ctl.slow = Number(ctl.slow); return Response.json({ inbox: tables[INBOX].map((r) => ({ t: plain(r.properties["할 일"]), done: r.properties["완료"]?.checkbox, due: r.properties["마감일"]?.date?.start })), posts: ctl.posts.length, state: state.bp_state.map((x) => x.k) }); }
+  if (u.pathname === "/ctl") { Object.assign(ctl, Object.fromEntries(u.searchParams)); ctl.slow = Number(ctl.slow); return Response.json({ inbox: tables[INBOX].map((r) => ({ t: plain(r.properties["할 일"]), done: r.properties["완료"]?.checkbox, due: r.properties["마감일"]?.date?.start })), posts: ctl.posts.length, widget: tables["widget-test"][0].properties["내용"].rich_text.map((x: any) => x.text?.content || "").join(""), state: state.bp_state.map((x) => x.k) }); }
   try { const f = u.pathname === "/" ? "/index.html" : u.pathname; let b: any = await Deno.readFile(new URL(".." + f, import.meta.url)); if (f === "/index.html") b = new TextDecoder().decode(b).replace(/https:\/\/\w+\.supabase\.co\/functions/, `http://127.0.0.1:${PORT}/functions`); return new Response(b, { headers: { "content-type": TYPE[f.split(".").pop()!] || "text/plain" } }); } catch { return new Response("none", { status: 404 }); }
 });

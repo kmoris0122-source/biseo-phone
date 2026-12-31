@@ -5,12 +5,13 @@
 // - POST /act          체크(약·습관·피부·물·할 일)와 할 일 한 줄 추가 → 노션 같은 표에 바로 씀(허브와 같은 규칙)
 // - POST /sub /unsub   웹 푸시 구독
 // - POST /setup        노션 토큰·iCal 주소·알림 켜기 설정
-// - POST /tick         pg_cron 5분마다(x-tick): '폰 알림' 표 → 푸시, 아침 브리핑, 21:50 빠진 체크, 회고, 무음 시간
+// - POST /tick         pg_cron 5분마다(x-tick): '폰 알림' 표 → 푸시, 아침 브리핑, 21:50 빠진 체크, 회고, 무음 시간, 아이폰 위젯용 노션 한 줄
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import * as webpush from "jsr:@negrel/webpush@0.5.0";
 import ICAL from "npm:ical.js@2.1.0";
 import { skPlan, skTitle, pillState, pillList } from "./skin.js";
 import { addDay, wdOf, shiftMonth, daysIn, isMonth, moneyView, healthDays, retroView } from "./logic.js";
+import { widgetData, pack, chunks } from "./widget.js";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const OWNER = "f4198aa1-1e1b-4bf2-afb8-6ec0fa077e6b"; // 장부 owner(준석 님)
@@ -434,7 +435,21 @@ async function tick() {
     } catch (e) { out.retroErr = String(e).slice(0, 200); }
   }
   out.sent = await flush(quiet);
+  // 5) 아이폰 위젯이 읽는 노션 한 줄
+  try { out.widget = await widgetSync(); } catch (e) { out.widgetErr = String(e).slice(0, 200); }
   return out;
+}
+// bp_state 'widget_page'(노션 페이지 id)가 있을 때만. 내용이 바뀌었거나 한 시간이 지났을 때만 써요
+async function widgetSync() {
+  const page = String((await getState("widget_page")) || ""); if (!page) return "off";
+  const t = await today();
+  // 못 읽은 것이 있으면 빈 값으로 덮지 않고 앞의 줄을 그대로 둬요
+  if (!t.cal || t.errs.some((e: string) => /^(할 일|약|습관|습관 기록|일정|근무 요일)/.test(e))) return "skip";
+  const d = widgetData(t), sig = await sha256(JSON.stringify(d)), last = await getState("widget_sig");
+  if (last?.sig === sig && Date.now() - last.at < 60 * 60e3) return "same";
+  const at = Date.now();
+  await notion(`/pages/${page}`, "PATCH", { properties: { "내용": { rich_text: chunks(pack({ ...d, at })).map((content: string) => ({ text: { content } })) } } });
+  await setState("widget_sig", { sig, at }); return "written";
 }
 function missing(t: any) {
   const day = t.day, left: string[] = [];

@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png?v=1">
 <link rel="icon" href="icon-192.png?v=1">
-<link rel="stylesheet" href="app.css?v=3">
+<link rel="stylesheet" href="app.css?v=4">
 </head>
 <body>
 <div id="edge" aria-hidden="true"></div>
@@ -21,22 +21,24 @@
 <nav id="nav" aria-label="화면" hidden></nav>
 <div class="wrap">
   <header>
-    <h1 id="hd">비서<small id="hdsub">불러오는 중이에요</small></h1>
+    <span id="hs" aria-hidden="true"></span>
     <span id="tool"></span>
     <button class="hubbtn" id="hub" type="button" aria-label="허브 열기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="lb">허브</span></button>
     <button class="ib" id="goAlerts" type="button" aria-label="알림함"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="badge hide" id="bdg"></span></button>
     <button class="ib" id="goSet" type="button" aria-label="설정"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </header>
+  <h1 id="hd">비서<small id="hdsub">불러오는 중이에요</small></h1>
   <main id="main"></main>
 </div>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script type="module">
 import { skPlan, skPm, skTitle, SK_AM, pillState, pillList } from './skin.js?v=1';
-import { rects, slideFrom, enter, swap, tapped, unfold } from './motion.js?v=2';
-import { esc, won, man, WD, md, mdk, dayDiff, unesc } from './util.js?v=1';
+import { rects, slideFrom, page, nudge, fade, cardIn, grow, count, fold, flash, clearFx, swap, tapped, unfold } from './motion.js?v=3';
+import { drag, lens, swipes, folding } from './touch.js?v=1';
+import { esc, won, man, WD, md, mdk, dayDiff, shiftMonth, unesc } from './util.js?v=2';
 import { ic, icOf, ring } from './icons.js?v=1';
-import { calView, moneyViewHtml, healthView, healthNow, logView } from './views.js?v=3';
+import { calView, moneyViewHtml, healthView, healthNow, logView } from './views.js?v=4';
 const API = 'https://cwyvuiwfrkelnmpmynzk.supabase.co/functions/v1/biseo-phone';
 const HUB = 'https://claude.ai/artifact/C48iuvsgEKmcCbvfMxhCBH';
 const LEDGER = 'https://kmoris0122-source.github.io/ledger/';
@@ -75,22 +77,26 @@ function phase() {
 function render(force) {
   const box = $('#todoIn'), typing = box && document.activeElement === box && box.value;
   if (typing && !force) { render.wait = true; return; } // 한글을 쓰는 중에 칸을 바꾸면 글자가 깨져서 미룸
-  render.wait = false;
+  if (drag.on) { render.later = true; return; }
+  render.wait = render.later = false;
   const main = $('#main'), key = tab + view, same = main.dataset.at === key;
   const open = {}, tops = {}, val = box?.value || '', foc = box && document.activeElement === box;
   if (same) { main.querySelectorAll('details[data-k]').forEach((d) => { open[d.dataset.k] = d.open; }); main.querySelectorAll('[data-s]').forEach((e) => { tops[e.dataset.s] = e.scrollTop; }); }
   const old = same && !swap.next && rects(main), sk = !!main.querySelector('[aria-busy]');
-  draw(main); main.dataset.at = key;
+  const dir = swap.next; swap.next = 0; clearFx(); page(main, dir, () => draw(main)); main.dataset.at = key; $('#hs').textContent = $('#hd').firstChild?.textContent || '';
   const full = !main.querySelector('[aria-busy]');
   if (same) { main.querySelectorAll('details[data-k]').forEach((d) => { if (d.dataset.k in open) d.open = open[d.dataset.k]; }); main.querySelectorAll('[data-s]').forEach((e) => { if (tops[e.dataset.s]) e.scrollTop = tops[e.dataset.s]; }); }
-  if (swap.next) { enter(main, swap.next, full); swap.next = 0; } else if (sk && full) enter(main, 0, true); else if (old) slideFrom(main, old);
+  if (dir) { nudge($('#hd'), dir); if (full) grow(main); } else if (sk && full) { fade(main); grow(main); } else if (old) slideFrom(main, old);
+  count(main, { won: (n) => won(n) + '원', num: won }); fit();
   const nb = $('#todoIn'); if (nb && val) nb.value = val; if (nb && foc) nb.focus({ preventScroll: true });
 }
 function draw(main) {
   setNight();
   const sub = view === 'alerts' || view === 'setup';
   $('#nav').hidden = !KEY; $('#tool').innerHTML = '';
-  $('#nav').innerHTML = TABS.map(([k, t, d]) => `<button type="button" data-tab="${k}"${!sub && tab === k ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>${t}</button>`).join('');
+  if (!$('#nav .in')) $('#nav').innerHTML = `<div class="in"><span class="lens" data-off="1"></span>${TABS.map(([k, t, d]) => `<button type="button" data-tab="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg><span>${t}</span></button>`).join('')}</div>`;
+  $('#nav').querySelectorAll('button').forEach((b) => { if (!sub && b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  lens($('#nav'), sub ? -1 : TABS.findIndex((t) => t[0] === tab));
   main.className = sub || !KEY ? 'narrow' : ''; document.documentElement.dataset.scr = sub ? 'sub' : tab;
   if (!KEY) return renderLock(main);
   const unread = (D?.alerts || []).filter((a) => a.created_at > (localStorage.getItem('bp-seen') || '')).length;
@@ -124,17 +130,20 @@ async function loadTab(t, force) {
   catch (e) { n.err = e.status === 404 ? '서버가 아직 옛 버전이에요' : navigator.onLine ? e.message : '인터넷이 연결되지 않았어요'; if (e.status === 401) return badKey(); }
   finally { n.busy = false; }
   if (X[k] === n && !view && (tab === 'today' ? t === 'health' : slot(tab) === k)) render();
+  // 옆 화면은 미리 읽어 두어, 밀 때 빈칸 대신 내용이 보이게
+  if (n.data && t === (tab === 'today' ? 'health' : tab)) setTimeout(() => { const i = TABS.findIndex((x) => x[0] === tab); for (const x of [TABS[i + 1], TABS[i - 1]]) if (x && x[0] !== 'today' && !X[slot(x[0])]?.data) loadTab(x[0]); }, 500);
 }
 function badKey() { localStorage.removeItem('bp-key'); KEY = ''; clearX(); lockMsg = '열쇠가 맞지 않아요. 새 열쇠를 넣어 주세요'; render(true); }
 function clearX() { for (const k of Object.keys(X)) delete X[k]; }
+const tabView = (t, d) => t === 'cal' ? calView(d, SEL.day) : t === 'money' ? moneyViewHtml(d, thisMonth(), LEDGER) : t === 'health' ? healthView(d) : logView(d, wide.matches);
 function renderTab(main) {
   const c = X[slot(tab)], name = TABS.find((t) => t[0] === tab)[1];
   if (!c?.data) {
     $('#hd').innerHTML = `${name}<small>${c?.err ? '못 읽었어요' : '불러오는 중이에요'}</small>`;
     main.innerHTML = c?.err ? `<section class="card"><p class="err">불러오지 못했어요: ${esc(c.err)}</p><button type="button" class="btn pri" data-retry>다시 시도</button></section>` : skel(6); return;
   }
-  const v = tab === 'cal' ? calView(c.data, SEL.day) : tab === 'money' ? moneyViewHtml(c.data, thisMonth(), LEDGER) : tab === 'health' ? healthView(c.data) : logView(c.data, wide.matches);
-  $('#hd').innerHTML = `${esc(v.title)}<small>${v.sub}${c.err ? ` · <span class="stale">${stamp(c.at)}에 읽은 화면</span>` : ''}</small>`;
+  const v = tabView(tab, c.data);
+  $('#hd').innerHTML = `${esc(wide.matches && v.say || v.title)}<small>${v.sub}${c.err ? ` · <span class="stale">${stamp(c.at)}에 읽은 화면</span>` : ''}</small>`;
   if (v.tool) $('#tool').innerHTML = v.tool;
   main.innerHTML = v.html;
 }
@@ -177,7 +186,7 @@ const tile = (go, k, c, g, t, v, sub, pic, cls) => `<button type="button" class=
 const spark = (a) => { const m = Math.max(...a.map((v) => v || 0)); return m ? `<span class="spk" aria-hidden="true">${a.map((v) => `<i style="height:${v ? Math.max(8, v / m * 100).toFixed(0) : 0}%"></i>`).join('')}</span>` : ''; };
 function linksS() { const l = D.ledger, h = X.health?.data, n = h ? healthNow(h) : null, m = D.mile, over = l && l.budget_left < 0, dd = m ? dayDiff(m[0], D.day) : 0, wait = X.health?.err ? '못 읽음' : '…', none = (v) => v === '기록 없음' || !n ? ' none' : '';
   const left = l && l.var_budget > 0 ? Math.max(0, Math.min(100, l.budget_left / l.var_budget * 100)) : 0;
-  return `<div class="tiles">${l ? tile('money', 'money', 'money', 'won', over ? '넘은 생활비' : '남은 생활비', man(Math.abs(l.budget_left)), l.per_day_left > 0 ? `하루 ${man(l.per_day_left)}씩` : '', `<span class="gauge" aria-hidden="true"><i style="width:${over ? 100 : left}%"></i></span>`, over ? ' over' : '') : ''}` +
+  return `<div class="tiles">${l ? tile('money', 'money', 'money', 'won', over ? '넘은 생활비' : '남은 생활비', `<span data-count="left" data-f="won" data-v="${Math.abs(l.budget_left)}">${won(Math.abs(l.budget_left))}원</span>`, l.per_day_left > 0 ? `하루 ${man(l.per_day_left)}씩` : '', `<span class="gauge" aria-hidden="true"><i style="width:${over ? 100 : left}%"></i></span>`, over ? ' over' : '') : ''}` +
     tile('health', 'health', 'sleep', 'moon', '어젯밤 수면', n ? n.sleep : wait, n && n.sleep !== '기록 없음' ? n.sleepSub : '', h ? spark(h.days.map((x) => x.sleep)) : '', none(n?.sleep)) +
     tile('health', 'steps', 'steps', 'walk', '오늘 걸음', n ? n.steps : wait, n?.stepsSub, h ? spark(h.days.map((x) => x.steps)) : '', none(n?.steps)) +
     (m ? tile('cal', 'mile', 'mile', 'flag', esc(m[1]), dd ? 'D-' + dd : '오늘', mdk(m[0]), '') : '') + `</div>`; }
@@ -197,6 +206,9 @@ function nowS() {
   return `<section class="card nowc" data-s="day" id="sec-today">${x ? `<span class="k1 num">${x.s <= nm ? '지금' : '다음 일정'}<span>${x.s <= nm ? span(x.e - nm) + ' 남음' : span(x.s - nm) + ' 뒤'}</span></span><b class="big">${esc(x.t)}</b><span class="when num">${x.a}~${x.b}${x.l ? ', ' + esc(x.l) : ''}</span>` : '<b class="big">오늘 남은 일정이 없어요</b>'}${strip(all, nm)}
     <div class="evs">${ad.map((e) => ln('종일', e.title, e.loc)).join('')}${rest.map((e) => e.w && e.s <= nm ? ln('근무', e.b + '까지') : ln(e.a, e.t, e.l)).join('')}${ln('내일', tomorrowTxt())}</div></section>`;
 }
+// 옆으로 미는 동안 보일 옆 화면
+const fit = folding($('#hd'));
+function peekHtml(k) { const c = X[slot(k)]?.data; return k === 'today' ? (D ? phoneHtml() : skel(5)) : c ? tabView(k, c).html : skel(6); }
 function phoneHtml() { const c = checks(); ALL = c; const p = phase();
   return (p === 'night' ? `<section class="card" id="sec-night"><p class="lead">회고할 시간이에요</p><p class="mute">오늘 하루는 듀엣에서 이어 써요.</p></section>` : '') + nowS() + briefHtml(p !== 'brief') + linksS() + todoS(c) + careS(c); }
 // 넓은 화면
@@ -248,7 +260,7 @@ function checks() {
 const rowHtml = (r) => `<button type="button" class="row${r.on ? ' on' : ''}${r.due && !r.on ? ' due' : ''}${r.pend ? ' pend' : ''}" data-key="${esc(r.key)}" aria-pressed="${r.on}"><span class="ck" aria-hidden="true"></span><span class="t"><b>${esc(r.label)}</b>${r.sub ? `<small>${r.sub}</small>` : ''}</span>${r.st ? `<span class="st">${r.st}</span>` : ''}</button>`;
 const JUST = {};
 function listHtml(rows, max) {
-  const now = Date.now(), stay = (r) => r.on && JUST[r.key] && now - JUST[r.key] < 1500;
+  const now = Date.now(), stay = (r) => r.on && JUST[r.key] && now - JUST[r.key] < 850;
   const left = rows.filter((r) => !r.on || stay(r)), done = rows.filter((r) => r.on && !stay(r));
   const cut = left.length > max + 1 ? max : left.length;
   return `<div class="grp">${left.slice(0, cut).map(rowHtml).join('')}</div>` + (cut < left.length ? `<details class="more in" data-k="tmore"><summary>${left.length - cut}개 더 보기</summary>${left.slice(cut).map(rowHtml).join('')}</details>` : '') + (done.length ? `<details class="done" data-k="d${esc(done[0].key.split(':')[0])}"><summary>끝낸 것 ${done.length}개</summary><div class="grp">${done.map(rowHtml).join('')}</div></details>` : '');
@@ -339,15 +351,15 @@ function doAct(key, act) {
   // 물은 마지막 값만 보내면 돼요
   if (act.op === 'water') Q = Q.filter((q, i) => q.act.op !== 'water' || (flushQ.busy && i === 0));
   Q.push({ key, act, at: Date.now() }); localStorage.setItem('bp-queue', JSON.stringify(Q));
-  JUST[key] = Date.now(); clearTimeout(doAct.t); doAct.t = setTimeout(() => render(true), 1600);
+  JUST[key] = Date.now(); clearTimeout(doAct.t); doAct.t = setTimeout(() => { const l = [...$('#main').querySelectorAll('[data-s=todo] .grp .row.on')].filter((e) => !e.closest('details')); l.length && !drag.on ? fold(l, () => render(true)) : render(true); }, 900);
   applyLocal(act); render(true); tapped($('#main'), key, act); flushQ();
   if (!navigator.onLine) toast('인터넷이 연결되면 보낼게요');
 }
 document.addEventListener('click', (e) => {
   const t = e.target.closest('[data-key],[data-water],[data-wset],[data-back],[data-v],[data-tab],[data-month],[data-day],[data-retry]'); if (!t) return;
   if (t.dataset.tab) { go(t.dataset.tab); return; }
-  if (t.dataset.month) { swap.next = t.dataset.month > SEL[tab] ? 1 : -1; SEL[tab] = t.dataset.month; SEL.day = ''; render(); loadTab(tab); return; }
-  if (t.dataset.day) { SEL.day = t.dataset.day; render(); $(`[data-day="${SEL.day}"]`)?.focus({ preventScroll: true }); return; }
+  if (t.dataset.month) { toMonth(t.dataset.month); return; }
+  if (t.dataset.day) { toDay(t.dataset.day); $(`[data-day="${SEL.day}"]`)?.focus({ preventScroll: true }); return; }
   if (t.hasAttribute('data-retry')) { loadTab(tab, true); render(); return; }
   if (t.dataset.wset) { doAct('water', { op: 'water', n: Number(t.dataset.wset) }); return; }
   if (t.dataset.key) { const all = ALL || checks(); const r = [...all.todo, ...all.pill, ...all.skin, ...all.habit].find((x) => x.key === t.dataset.key); if (r) doAct(r.key, r.act); return; }
@@ -355,15 +367,20 @@ document.addEventListener('click', (e) => {
   if (t.hasAttribute('data-back')) { go(tab); return; }
   if (t.dataset.v) { e.preventDefault(); setView(t.dataset.v); render(); loadTab(tab === 'today' ? 'health' : tab); }
 });
+function toMonth(m, day) { swap.next = m > SEL[tab] ? 1 : -1; SEL[tab] = m; SEL.day = day || ''; render(); loadTab(tab); }
+const curDay = () => $('.cal .sel')?.dataset.day || '';
+function toDay(d) { const was = curDay(); if (d.slice(0, 7) !== SEL.cal) return toMonth(d.slice(0, 7), d); SEL.day = d; render(); if (was && was !== d) cardIn($('.dayl'), d > was ? 1 : -1); }
 const order = () => view === 'alerts' || view === 'setup' ? 9 : TABS.findIndex((t) => t[0] === tab);
-function go(k) { const was = order(); setView(k === 'today' ? '' : k); history.replaceState(null, '', location.pathname + (k === 'today' ? '' : '?v=' + k)); swap.next = Math.sign(order() - was); render(true); scrollTo(0, 0); if (tab === 'today' && !D) load(); else loadTab(tab === 'today' ? 'health' : tab); }
+function go(k, quiet) { if (!view && k === tab && !quiet) { scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); return; } const was = order(); document.body.classList.remove('nmini'); setView(k === 'today' ? '' : k); history.replaceState(null, '', location.pathname + (k === 'today' ? '' : '?v=' + k)); swap.next = quiet === 'moved' ? 0 : Math.sign(order() - was); render(true); scrollTo(0, 0); if (tab === 'today' && !D) load(); else loadTab(tab === 'today' ? 'health' : tab); }
 document.addEventListener('submit', (e) => { if (e.target.id !== 'todoF') return; e.preventDefault(); const i = $('#todoIn'), title = i.value.replace(/\s+/g, ' ').trim(); if (!title) return;
-  i.value = ''; const rid = 'n-' + crypto.randomUUID(); doAct('todo:' + rid, { op: 'todo_add', title, rid, day: D.day }); });
+  i.value = ''; const rid = 'n-' + crypto.randomUUID(); doAct('todo:' + rid, { op: 'todo_add', title, rid, day: D.day }); flash($(`[data-key="todo:${rid}"]`)); });
 document.addEventListener('focusout', (e) => { if (e.target.id === 'todoIn' && render.wait) setTimeout(() => { if (render.wait) render(); }, 0); });
 $('#hub').onclick = () => open(HUB, '_blank');
 $('#goAlerts').onclick = () => { view = 'alerts'; swap.next = 1; render(); };
 $('#goSet').onclick = () => { view = 'setup'; swap.next = 1; render(); };
 unfold(document);
+swipes({ main: $('#main'), nav: $('#nav'), tabs: TABS.map((t) => t[0]), now: () => view === 'alerts' || view === 'setup' || !KEY ? -1 : TABS.findIndex((t) => t[0] === tab), peek: peekHtml, go: (k, tap) => go(k, tap ? '' : 'moved'),
+  month: (dir) => toMonth(shiftMonth(SEL.cal, dir)), day: (dir) => { const d = curDay(); if (d) toDay(new Date(Date.parse(d) + dir * 864e5).toISOString().slice(0, 10)); }, done: () => { if (render.later) render(); } });
 
 // ---------- 불러오기 ----------
 async function load(force) {

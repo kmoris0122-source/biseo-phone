@@ -17,3 +17,10 @@ assert.equal(mv.daily.length, 25); assert.equal(mv.daily[23], 6000);
 assert.deepEqual(healthDays([{ day: '2027-01-06', steps: 10 }, { day: '2027-01-06', sleep: 7 }], '2027-01-06').at(-1), { day: '2027-01-06', sleep: 7, steps: 10 });
 assert.equal(retroView({ '대화 원문': '비밀', '내일 준비': '비밀', '넘긴 약속 문장': '비밀' }, 'x'), null);
 console.log('계산 시험 통과');
+// 위젯 한 줄: 근무와 약속이 시간순, 끝낸 것은 빠지고, 노션이 서식으로 읽을 기호가 없음
+const { widgetData, pack, chunks } = await import('../supabase/functions/biseo-phone/widget.js');
+const tw = widgetData({ day: '2027-01-06', work: { work: true, start: '18:00', end: '01:00' }, tomorrow: { day: '2027-01-07', work: { work: false } }, cal: { today: [{ allDay: true, title: '종일' }, { start: '15:00', end: '15:00', title: '*치과*_[1]' }], tomorrow: [{ start: '10:00', end: '11:00', title: '내일' }] },
+  inbox: [{ id: 'a', title: '오늘', due: '2027-01-06', done: false }, { id: 'b', title: '늦음', due: '2027-01-05', done: false }, { id: 'c', title: '끝', due: '2027-01-06', done: true }], pills: [{ kind: '한약', day: '2027-01-06' }], logs: [{ day: '2027-01-06', name: '산책', state: '완료' }], items: [{ name: '산책', kind: '습관', days: [] }, { name: '휴무 루틴', kind: '루틴', days: ['휴무일'] }, { name: '책', kind: '습관', days: [] }] });
+assert.deepEqual(tw.ev.map((e) => e.t), ['*치과*_[1]', '근무', '내일']); assert.equal(tw.ev[1].e - tw.ev[1].s, 7 * 36e5); assert.deepEqual(tw.todo.map((x) => x.id), ['b', 'a']); assert.equal(tw.n, 2); assert.deepEqual(tw.habit, ['책']); assert.ok(tw.pill.includes('한약'));
+const pk = pack(tw); assert.match(pk, /^[%A-Za-z0-9]+$/); assert.deepEqual(JSON.parse(decodeURIComponent(chunks(pk, 7).join(''))), tw);
+console.log('위젯 자료 시험 통과');

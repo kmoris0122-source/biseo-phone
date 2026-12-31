@@ -56,6 +56,11 @@ async function server(at, env = {}) { const p = ++port, c = spawn(DENO, ['run', 
   await T('펼친 회고·브리핑이 다시 그려도 그대로', async () => { const pg = await open(s, AT, 1440, 900); await pg.click('details[data-k="b날씨"] summary'); await pg.locator('.row', { hasText: '책 10쪽' }).first().click(); await pg.waitForTimeout(300); assert.ok(await pg.evaluate(() => document.querySelector('details[data-k="b날씨"]').open)); await pg.context().close(); });
   await T('알림함·설정이 열리고 돌아옴', async () => { for (const w of [390, 1440]) { const pg = await open(s, AT, w, 900); await pg.click('#goAlerts'); assert.match(await pg.innerText('main'), /예시 알림/); await pg.click('[data-back]'); await pg.click('#goSet'); await pg.waitForSelector('#pushOn'); await shot(pg, `${w}-setup`); await tab(pg, 'today'); assert.ok(await pg.locator('#todoIn').count()); await pg.context().close(); } });
   await T('서버가 실패하면 넣은 할 일이 남아 다시 보냄', async () => { const pg = await open(s, AT, 390, 844); await s.ctl('fail=500'); await pg.fill('#todoIn', '실패 시험'); await pg.keyboard.press('Enter'); await pg.waitForTimeout(500); assert.equal(await pg.evaluate(() => JSON.parse(localStorage.getItem('bp-queue')).length), 1); assert.equal(await pg.locator('.row', { hasText: '실패 시험' }).count(), 1); await s.ctl('fail='); await pg.context().close(); });
+  await T('위젯 한 줄: 일정·할 일·남은 개수를 적고, 같으면 다시 쓰지 않음', async () => { const w = await server(AT); try {
+    const tick = async () => (await (await fetch(w.url + 'functions/v1/biseo-phone/tick', { method: 'POST', headers: { 'x-tick': 't' } })).json()), a = await tick(); assert.equal(a.widget, 'written', JSON.stringify(a)); assert.equal((await tick()).widget, 'same');
+    const raw = (await w.ctl()).widget; assert.match(raw, /^[%A-Za-z0-9]+$/); const d = JSON.parse(decodeURIComponent(raw)); if (SHOT) console.log(JSON.stringify(d));
+    const pg = await open(w, AT, 390, 844), txt = await pg.innerText('main'); assert.ok(txt.includes(`${d.pill.length + d.habit.length + d.skin.length}개 남음`), '챙기기 개수가 화면과 다름'); assert.ok(d.todo[0].late && d.todo.every((x) => txt.includes(x.t))); await pg.context().close();
+    const now = new Date(AT + ':00+09:00').getTime(), nx = d.ev.find((e) => e.e > now); assert.ok(txt.includes(nx.t)); } finally { w.stop(); } });
   s.stop();
 
   await T('밤 화면, 새벽 1시, 수면 기록 없음, 예산 초과', async () => {

@@ -3,174 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#8dbdf5" media="(prefers-color-scheme:light)">
-<meta name="theme-color" content="#163966" media="(prefers-color-scheme:dark)">
+<meta name="theme-color" content="#f2f4f6" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#101012" media="(prefers-color-scheme:dark)">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!-- status-bar-style는 쓰지 않아요: black-translucent면 iOS 26부터 화면 위 105pt쯤을 시스템이 흐리게 덮어요 -->
 <meta name="apple-mobile-web-app-title" content="비서">
 <title>비서</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png?v=1">
 <link rel="icon" href="icon-192.png?v=1">
-<style>
-/* 비서 허브 색(app-design-rules 4번) + 허브와 같은 유리 결. 간격 4px 단위, 버튼·칩 모서리 10, 카드 20 */
-:root{
-  --bg:#fbfbf9;--fg:#17181c;--mute:#5d616b;--line:#e3e3de;--band:#1b2440;--accent:#2f62d8;--accent-bg:#e6edfc;--ok:#1f7a4d;--warn:#b4441c;
-  --glass:rgba(255,255,255,.62);--glass-line:rgba(255,255,255,.75);--glass-top:rgba(255,255,255,.95);--glass-in:rgba(255,255,255,.5);--shadow:rgba(27,36,64,.06);--hov:rgba(47,98,216,.05);
-  --blob1:rgba(47,98,216,.22);--blob2:rgba(255,181,77,.26);--blob3:rgba(27,36,64,.10);
-  --fs:16px;--r:20px;--rb:10px;
-  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","SF Pro Text",system-ui,sans-serif;
-}
-*{box-sizing:border-box}
-html{background:var(--bg)}body{background:transparent;position:relative;z-index:0}
-html,body{margin:0;color:var(--fg);font-size:var(--fs);line-height:1.5;-webkit-text-size-adjust:100%}
-body{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 32px);word-break:keep-all;overflow-wrap:anywhere}
-body::before{content:"";position:fixed;inset:-20% -20% auto -20%;height:70vh;z-index:-1;pointer-events:none;
-  background:radial-gradient(40% 50% at 20% 30%,var(--blob1),transparent 70%),radial-gradient(35% 45% at 85% 20%,var(--blob2),transparent 70%),radial-gradient(50% 60% at 60% 80%,var(--blob3),transparent 70%)}
-.wrap{max-width:560px;margin:0 auto}
-.num{font-variant-numeric:tabular-nums}
-.mute{color:var(--mute)}.t13{font-size:13px}
-button{font:inherit;color:inherit}
-.glass{background:var(--glass);border:1px solid var(--glass-line);border-top-color:var(--glass-top);box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px var(--shadow);border-radius:var(--r);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4)}
-header{display:flex;align-items:center;gap:8px;padding:8px 0 12px}
-header h1{font-size:22px;letter-spacing:-.01em;white-space:nowrap;line-height:1.3;margin:0;flex:1;min-width:0}
-header h1 small{display:block;font-size:13px;font-weight:400;color:var(--mute)}
-.ib{min-width:44px;min-height:44px;border-radius:var(--rb);border:1px solid var(--glass-line);background:var(--glass);display:inline-flex;align-items:center;justify-content:center;position:relative;cursor:pointer;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
-.ib svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.badge{position:absolute;top:4px;right:4px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--accent);color:#fff;font-size:11px;line-height:16px;text-align:center}
-.hubbtn{min-height:44px;padding:0 12px;border-radius:var(--rb);border:1px solid var(--glass-line);border-top-color:var(--glass-top);background:var(--glass);color:var(--accent);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
-.hubbtn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-section{margin:0 0 12px;padding:16px}
-section>h2{font-size:15px;font-weight:700;color:var(--fg);margin:0 0 8px;display:flex;align-items:center;gap:8px}
-section>h2 a.r{padding:12px 0 12px 12px;margin:-12px 0 -12px auto}
-section>h2 .r{margin-left:auto;font-weight:500;font-size:13px;color:var(--mute)}
-.lead{font-size:20px;font-weight:700;line-height:1.35;margin:0 0 4px}
-/* 브리핑 */
-.bf{border-top:1px solid var(--line)}
-.bf:first-of-type{border-top:0}
-.bf>summary{list-style:none;display:grid;grid-template-columns:72px 1fr 20px;gap:8px;align-items:start;padding:12px 0;cursor:pointer;min-height:44px}
-.bf>summary::-webkit-details-marker{display:none}
-.bf .k{font-size:13px;color:var(--mute);padding-top:2px}
-.bf .one{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.bf[open] .one{display:none}
-.bf .chev{transition:transform .2s;color:var(--mute);padding-top:2px}
-.bf[open] .chev{transform:rotate(90deg)}
-.bf .full{padding:0 0 12px}
-.bf .full p{margin:0 0 8px}
-.bf .full a{color:var(--accent);display:inline-block;padding:8px 0}
-.bf .full .src{font-size:13px;color:var(--mute)}
-/* 체크 목록 */
-.row{display:flex;align-items:flex-start;gap:12px;padding:8px 0;min-height:44px;width:100%;border:0;background:none;text-align:left;cursor:pointer;border-top:1px solid var(--line)}
-.grp>.row:first-child{border-top:0}
-.row+.row{border-top-color:var(--line)}
-.ck{flex:0 0 24px;height:24px;margin-top:0;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--mute) 70%,transparent);transition:background .15s,border-color .15s;display:flex;align-items:center;justify-content:center}
-.row.on .ck{background:var(--accent);border-color:var(--accent)}
-.row.on .ck::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
-html.night .row.on .ck::after{border-color:#0b1020}
-.grp{margin:0 -8px}
-.row{padding:10px 8px;border-radius:var(--rb)}
-.row:hover{background:var(--hov)}
-.row:active{background:var(--hov);transform:scale(.995)}
-.row .t{flex:1;min-width:0}
-.row .t b{font-weight:500}
-.row .t small{display:block;font-size:13px;color:var(--mute)}
-.row .st{flex:0 0 auto;font-size:13px;color:var(--mute);padding-top:2px}
-.row.due .st{color:var(--warn)}
-.row.on .t b{color:var(--mute)}
-.row.pend{opacity:.6}
-.tag{display:inline-block;font-size:12px;padding:0 6px;border-radius:6px;background:var(--accent-bg);color:var(--accent);margin-right:4px;vertical-align:1px}
-.tag.late{background:transparent;color:var(--warn);border:1px solid currentColor}
-.sub{font-size:13px;color:var(--mute);margin:12px 0 0;font-weight:600}
-details.done{margin-top:8px;border-top:1px solid var(--line)}
-details.done>summary{list-style:none;min-height:44px;display:flex;align-items:center;color:var(--mute);font-size:13px;cursor:pointer}
-details.done>summary::-webkit-details-marker{display:none}
-/* 물 */
-.water{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
-.water .t{flex:1}
-.cups{display:flex;gap:4px}
-.cup{width:12px;height:20px;border-radius:3px;border:1.5px solid var(--accent);opacity:.5}
-.cup.on{background:var(--accent);opacity:1}
-.btn{min-height:44px;min-width:44px;padding:0 16px;border-radius:var(--rb);border:1px solid var(--line);background:var(--glass-in);font-weight:600;cursor:pointer}
-.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
-html.night .btn.pri{color:#0b1020}
-.btn:disabled{opacity:.5}
-/* 일정·장부 */
-.ev{display:flex;gap:12px;padding:4px 0}
-.ev .tm{flex:0 0 108px;color:var(--mute);white-space:nowrap}
-.ledger{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;text-decoration:none;color:inherit;min-height:44px;padding-top:8px;border-top:1px solid var(--line);margin-top:8px}
-.ledger b{font-size:18px}
-/* 알림함 */
-.al{padding:12px 0;border-top:1px solid var(--line)}
-.al:first-of-type{border-top:0}
-.al .h{display:flex;gap:4px 8px;align-items:baseline;flex-wrap:wrap}
-.al a{display:inline-block;padding:8px 0}
-.al .h b{flex:1}
-.al p{margin:4px 0 0;color:var(--mute);font-size:15px}
-.al a{color:var(--accent)}
-
-/* 지금 카드 */
-.now{padding:16px 16px 12px}
-.now .eyebrow{font-size:13px;color:var(--mute);margin:0 0 4px}
-.now .lead{font-size:20px;margin:0 0 12px}
-.prog{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--mute)}
-.prog .bar{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
-.prog .bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;width:max-content;max-width:100%;white-space:nowrap;word-break:keep-all;overflow-wrap:normal;min-height:44px;padding:8px 12px;border-radius:var(--rb);border:1px solid var(--line);background:var(--glass-in);font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
-.chip:hover{background:var(--hov)}
-.chip b{font-weight:600}
-/* 타임라인 */
-.tl{position:relative;margin:4px 0 0}
-.tl .ev{position:relative;padding:6px 0 6px 20px}
-.tl .ev::before{content:"";position:absolute;left:4px;top:14px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
-.tl .ev::after{content:"";position:absolute;left:7px;top:24px;bottom:-8px;width:1px;background:var(--line)}
-.tl .ev:last-child::after{display:none}
-.tl .ev.past .tm,.tl .ev.past>span:last-child{color:var(--mute)}
-.tl .ev.past::before{background:var(--line)}
-.tl .ev.work::before{background:var(--mute)}
-.tl .ev.tmr::before{background:transparent;border:1.5px solid var(--mute)}
-.tl .ev .tm{flex:0 0 92px}
-/* 장부 타일 */
-.money{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;text-decoration:none;color:inherit}
-.money div{padding:12px;border-radius:12px;background:var(--glass-in);border:1px solid var(--line)}
-.money div:hover{background:var(--hov)}
-.money small{display:block;font-size:13px;color:var(--mute)}
-.money b{font-size:20px;font-weight:700}
-.money em{display:block;font-style:normal;font-size:13px;color:var(--mute)}
-/* 물 막대 */
-.wbar{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;flex:1}
-.wbar button{height:44px;border-radius:6px;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);background:transparent;cursor:pointer;padding:0}
-.wbar button.on{background:var(--accent);border-color:var(--accent)}
-.water{flex-wrap:wrap}
-.water .t{flex:0 0 100%}
-
-.money .over b{color:var(--warn)}
-@media (prefers-color-scheme:dark){.btn.pri{color:#0b1020}}
-@media (max-width:380px){header h1{font-size:19px}.hubbtn{padding:0 10px}.hubbtn .lb{display:none}}
-.stale{color:var(--warn)}
-
-.chip .ck{flex:0 0 18px;width:18px;height:18px;margin:0;border-width:1.5px}
-/* 설정·잠금 */
-label.f{display:block;margin:12px 0 4px;font-size:13px;color:var(--mute)}
-input.in{width:100%;min-height:44px;font-size:16px;padding:8px 12px;border-radius:var(--rb);border:1px solid var(--line);background:var(--bg);color:var(--fg)}
-ol.how{padding-left:20px;margin:8px 0;font-size:15px}
-ol.how li{margin:4px 0}
-.sw{display:flex;align-items:center;gap:12px;min-height:44px;border-top:1px solid var(--line)}
-.sw span{flex:1}
-.sw input{width:44px;height:28px;accent-color:var(--accent)}
-.night-card .lead{margin-bottom:8px}
-.skel{height:16px;border-radius:6px;background:var(--line);margin:8px 0;opacity:.6}
-.err{color:var(--warn);font-size:15px}
-#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);max-width:calc(100% - 32px);padding:12px 16px;border-radius:12px;background:var(--band);color:#fff;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
-#toast.show{opacity:1}
-.hide{display:none!important}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
-<link rel="stylesheet" href="dash.css?v=3">
+<link rel="stylesheet" href="fonts/pretendard.css?v=1">
+<link rel="stylesheet" href="app.css?v=1">
 </head>
 <body>
+<div id="edge" aria-hidden="true"></div>
 <div class="app">
 <nav id="nav" aria-label="화면" hidden></nav>
 <div class="wrap">
@@ -188,7 +35,7 @@ ol.how li{margin:4px 0}
 <script type="module">
 import { skPlan, skPm, skTitle, SK_AM, pillState, pillList } from './skin.js?v=1';
 import { esc, won, man, WD, md, mdk, dayDiff, unesc } from './util.js?v=1';
-import { calView, moneyViewHtml, healthView, healthNow, logView } from './views.js?v=1';
+import { calView, moneyViewHtml, healthView, healthNow, logView } from './views.js?v=2';
 const API = 'https://cwyvuiwfrkelnmpmynzk.supabase.co/functions/v1/biseo-phone';
 const HUB = 'https://claude.ai/artifact/C48iuvsgEKmcCbvfMxhCBH';
 const LEDGER = 'https://kmoris0122-source.github.io/ledger/';
@@ -209,7 +56,7 @@ async function api(path, body) {
   const j = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error(j.error || ('서버 오류 ' + r.status)); e.status = r.status; throw e; } return j;
 }
 const kstNow = () => { const k = new Date(Date.now() + 9 * 36e5); return { h: k.getUTCHours(), min: k.getUTCHours() * 60 + k.getUTCMinutes() }; };
-function setNight() { const h = kstNow().h, n = h >= 22 || h < 5; document.documentElement.dataset.sky = n ? 'night' : h < 11 ? 'morning' : h < 17 ? 'day' : 'eve'; document.documentElement.classList.toggle('night', n); }
+function setNight() { const h = kstNow().h, n = h >= 22 || h < 5; document.documentElement.classList.toggle('night', n); document.querySelectorAll('meta[name=theme-color]').forEach((m, i) => { m.content = n ? '#0c1222' : ['#f2f4f6', '#101012'][i]; }); }
 // 하루 기준이 새벽 2시라 0~2시는 24~26시로 셈
 const nowMin = () => { const k = kstNow(); return k.min + (k.h < 2 ? 1440 : 0); };
 
@@ -255,11 +102,11 @@ function draw(main) {
   const atTxt = old ? ` · <span class="stale">${stamp(at)}에 읽은 화면</span>` : '';
   $('#hd').innerHTML = `${m}월 ${dd}일 ${wdk}요일<small>${esc(w)}${atTxt}</small>`;
   const errs = [...(d.errs || []), ...(X.health?.err ? ['건강 기록: ' + X.health.err] : [])].filter((e) => !/^일정: .*없/.test(e));
-  const errBox = errs.length ? `<section class="glass err">${errs.map(esc).join('<br>')}</section>` : '';
+  const errBox = errs.length ? `<section class="card err">${errs.map(esc).join('<br>')}</section>` : '';
   if (wide.matches) { main.innerHTML = errBox + deskHtml(); return; }
   { main.innerHTML = errBox + phoneHtml(); if (view && draw.jump !== view) $('#sec-' + view)?.scrollIntoView({ block: 'start' }); draw.jump = view; }
 }
-const skel = (n) => `<section class="glass" aria-busy="true">${'<div class="skel"></div>'.repeat(n)}</section>`;
+const skel = (n) => `<section class="card" aria-busy="true">${'<div class="skel"></div>'.repeat(n)}</section>`;
 const stamp = (t) => { const k = new Date(t + 9 * 36e5); return `${k.getUTCMonth() + 1}/${k.getUTCDate()} ${String(k.getUTCHours()).padStart(2, '0')}:${String(k.getUTCMinutes()).padStart(2, '0')}`; };
 
 // ---------- 달력·돈·건강·기록: 열 때마다 읽고 이 화면에만 둠(기기에 저장하지 않음) ----------
@@ -280,12 +127,12 @@ function renderTab(main) {
   const c = X[slot(tab)], name = TABS.find((t) => t[0] === tab)[1];
   if (!c?.data) {
     $('#hd').innerHTML = `${name}<small>${c?.err ? '못 읽었어요' : '불러오는 중이에요'}</small>`;
-    main.innerHTML = c?.err ? `<section class="glass"><p class="err">불러오지 못했어요: ${esc(c.err)}</p><button type="button" class="btn pri" data-retry>다시 시도</button></section>` : skel(6); return;
+    main.innerHTML = c?.err ? `<section class="card"><p class="err">불러오지 못했어요: ${esc(c.err)}</p><button type="button" class="btn pri" data-retry>다시 시도</button></section>` : skel(6); return;
   }
-  const v = tab === 'cal' ? calView(c.data, SEL.day) : tab === 'money' ? moneyViewHtml(c.data, thisMonth(), LEDGER) : tab === 'health' ? healthView(c.data) : logView(c.data);
+  const v = tab === 'cal' ? calView(c.data, SEL.day) : tab === 'money' ? moneyViewHtml(c.data, thisMonth(), LEDGER) : tab === 'health' ? healthView(c.data) : logView(c.data, wide.matches);
   $('#hd').innerHTML = `${esc(v.title)}<small>${v.sub}${c.err ? ` · <span class="stale">${stamp(c.at)}에 읽은 화면</span>` : ''}</small>`;
-  if (v.tool && wide.matches) $('#tool').innerHTML = v.tool;
-  main.innerHTML = (v.tool && !wide.matches ? v.tool : '') + v.html;
+  if (v.tool) $('#tool').innerHTML = v.tool;
+  main.innerHTML = v.html;
 }
 // ---------- 오늘 화면 조각 ----------
 const mm = (t) => { const [a, b] = String(t || '').split(':').map(Number); return a * 60 + b; };
@@ -296,61 +143,51 @@ function nowNext() { const nm = nowMin(), ev = (D.cal?.today || []).filter((e) =
 // 시간 비례 하루: 시각이 곧 위치라 빈 시간이 보임
 function flowDay() {
   const nm = nowMin(), w = D.work, all = (D.cal?.today || []), ev = all.filter((e) => !e.allDay).map((e) => ({ s: mm(e.start), e: Math.max(mm(e.end), mm(e.start) + 30), t: e.title, l: e.loc, a: e.start, b: e.end })).sort((a, b) => a.s - b.s);
-  const st = [...ev.map((e) => e.s), w.work && w.start ? mm(w.start) : 1440, 540, nm], from = Math.floor(Math.min(...st) / 60) * 60, to = Math.max(1440, Math.ceil(Math.max(nm, ...ev.map((e) => e.e)) / 60) * 60), y = (n) => ((n - from) / (to - from) * 100).toFixed(2);
+  const st = [...ev.map((e) => e.s), w.work && w.start ? mm(w.start) : 1320, 540, nm], from = Math.floor(Math.min(...st) / 60) * 60, to = Math.max(1320, Math.ceil(Math.max(nm + 30, w.work && w.end ? mm(w.end) : 0, ...ev.map((e) => e.e)) / 60) * 60), y = (n) => ((n - from) / (to - from) * 100).toFixed(2);
   const ends = []; for (const e of ev) { let c = ends.findIndex((x) => x <= e.s); if (c < 0) c = ends.length; ends[c] = e.e; e.c = c; } for (const e of ev) e.n = Math.max(...ev.filter((o) => o.s < e.e && o.e > e.s).map((o) => o.c)) + 1;
   let h = ''; for (let t = Math.ceil(from / 180) * 180; t <= to; t += 180) if (Math.abs(t - nm) > 25) h += `<span class="hr num" style="top:${y(t)}%">${hhmm(t)}</span>`;
   if (w.work && w.start && w.end) h += `<div class="wkb" style="top:${y(mm(w.start))}%;height:${(mm(w.end) - mm(w.start)) / (to - from) * 100}%"><span class="num">근무 ${w.start}~${w.end}</span></div>`;
   h += `<div class="lane${w.work ? ' w' : ''}">` + ev.map((e) => `<div class="evb${e.e <= nm ? ' past' : ''}${e.e - e.s < 45 ? ' s' : ''}" style="top:${y(e.s)}%;height:${(e.e - e.s) / (to - from) * 100}%;left:${e.c / e.n * 100}%;width:${100 / e.n}%"><b>${esc(e.t)}</b> <span class="num">${e.a}~${e.b}</span>${e.l ? ` <span>${esc(e.l)}</span>` : ''}</div>`).join('') + '</div>';
   h += `<div class="nowl" style="top:${y(nm)}%"><b class="num">${hhmm(nm)}</b><i></i></div>`;
   const ad = all.filter((e) => e.allDay);
-  return `<section class="glass" data-s="day" id="sec-today">${hd('day', '하루', `<span class="r">${esc(nowNext())}</span>`)}${ad.length ? `<p class="ad">종일 ${ad.map((e) => esc(e.title)).join(', ')}</p>` : ''}<div class="flow">${h}</div><p class="tmrw"><span>내일</span> ${esc(tomorrowTxt())}</p></section>`;
+  return `<section class="card dayc" data-s="day" id="sec-today">${hd('하루', esc(nowNext()))}${ad.length ? `<p class="mute">종일 ${ad.map((e) => esc(e.title)).join(', ')}</p>` : ''}<div class="flow">${h}</div><p class="tmrw"><span>내일</span> ${esc(tomorrowTxt())}</p></section>`;
 }
-// 제목 앞 그림(기능마다 색 하나)
-const IC = { day: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>', todo: '<circle cx="12" cy="12" r="8.5"/><path d="m8.5 12 2.5 2.5 4.5-5"/>', pill: '<rect x="2.5" y="8" width="19" height="8" rx="4" transform="rotate(-45 12 12)"/><path d="m9.2 9.2 5.6 5.6"/>', skin: '<path d="M12 3.5s6 6.4 6 10.8a6 6 0 0 1-12 0C6 9.9 12 3.5 12 3.500z"/>', habit: '<path d="M20 12a8 8 0 1 1-2.6-5.900M20 3.500V8h-4.5"/>', water: '<path d="M6 4h12l-1.5 16h-9zM7 11h10"/>', money: '<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10.500h18M15 15h3"/>', health: '<path d="M12 20S4 15 4 9.300A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.300C20 15 12 20 12 20z"/>', brief: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.400M18.4 5.6 17 7M7 17l-1.4 1.4"/>' };
-const ic = (k) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
-const hd = (k, t, r) => `<h2>${ic(k)}${t}${r || ''}</h2>`;
-const leftN = (c) => { const n = c.todo.filter((r) => !r.on).length; return n ? `<span class="r num">${n}개 남음</span>` : ''; };
-const todoS = (c) => `<section class="glass" data-s="todo">${hd('todo', '할 일', leftN(c))}${c.todo.length ? listHtml(c.todo) : '<p class="mute">오늘 기한인 할 일이 없어요.</p>'}${ADD}</section>`;
-// 누르는 동그라미: 안 함은 빈 고리, 반만 한 것은 찬 만큼, 다 하면 채움
-const tog = (r) => { const m = String(r.st || '').match(/^(\d+)\/(\d+)$/), p = r.on ? 100 : m ? m[1] / m[2] * 100 : 0, name = r.label.split(' · ')[0];
-  return `<button type="button" class="row tog${r.on ? ' on' : ''}${r.due && !r.on ? ' due' : ''}${r.pend ? ' pend' : ''}" data-key="${esc(r.key)}" aria-pressed="${r.on}" aria-label="${esc(r.label + (r.st ? ', ' + r.st : ''))}"><span class="dial" style="--p:${p}"><span>${r.on ? '<svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg>' : m && m[1] > 0 ? `${m[1]}/${m[2]}` : ''}</span></span><b>${esc(name)}</b><small>${r.on ? '' : r.st && r.st !== '루틴' ? (m ? (m[1] > 0 || m[2] < 2 ? '' : m[2] + '번') : esc(r.st)) : r.sub || ''}</small></button>`; };
+const hd = (t, r) => `<h2>${t}${r ? `<span class="r num">${r}</span>` : ''}</h2>`;
+const CHEV = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
+const cnt = (rows) => rows.length ? `${rows.filter((r) => r.on).length}/${rows.length}` : '';
+// 할 일: 기한 지난 것 먼저. 폰에서는 5개까지 보이고 나머지는 접음
+function todoS(c) { const l = [...c.todo].sort((a, b) => !!b.due - !!a.due), n = l.filter((r) => !r.on).length;
+  return `<section class="card" data-s="todo">${hd('할 일', n ? n + '개 남음' : '')}${l.length ? listHtml(l, wide.matches ? 99 : 5) : '<p class="mute">오늘 할 일이 없어요. 아래에 한 줄로 넣을 수 있어요.</p>'}${ADD}</section>`; }
+// 누르는 동그라미: 안 함은 옅은 원, 반만 한 것은 찬 만큼, 다 하면 채움
+const tog = (r) => { const m = String(r.st || '').match(/^(\d+)\/(\d+)$/), p = r.on ? 100 : m ? m[1] / m[2] * 100 : 0, name = r.label.split(' · ')[0], some = !r.on && m && m[1] > 0;
+  return `<button type="button" class="row tog${r.on ? ' on' : ''}${r.due && !r.on ? ' due' : ''}${r.pend ? ' pend' : ''}" data-key="${esc(r.key)}" aria-pressed="${r.on}" aria-label="${esc(r.label + (r.st ? ', ' + r.st : ''))}"><span class="dial" style="--p:${p}"><span class="num">${some ? `${m[1]}/${m[2]}` : '<svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg>'}</span></span><b>${esc(name)}</b><small>${r.on ? '' : r.st && r.st !== '루틴' ? (m ? (m[1] > 0 || m[2] < 2 ? '' : m[2] + '번') : esc(r.st)) : r.sub || ''}</small></button>`; };
+const sec = (t, r, h) => `<div class="sec"><h3>${t}<span class="num">${r}</span></h3>${h}</div>`;
 const togs = (rows) => `<div class="togs">${rows.map(tog).join('')}</div>`;
-const pillS = (c) => `<section class="glass" data-s="pill">${hd('pill', '약', cnt(c.pill))}${togs(c.pill)}</section>`;
-const skinS = (c) => `<section class="glass" data-s="skin">${hd('skin', '피부', cnt(c.skin))}${c.skinHl ? `<p class="t13"><b>오늘 할 일</b> ${esc(c.skinHl)}</p>` : ''}<div class="grp">${c.skin.map(rowHtml).join('')}</div></section>`;
-const habitS = (c) => `<section class="glass" data-s="habit">${hd('habit', '습관', cnt(c.habit))}${c.habit.length ? togs(c.habit) : '<p class="mute">오늘 할 습관·루틴이 없어요.</p>'}</section>`;
-const waterS = (c) => `<section class="glass" data-s="water">${hd('water', '물', `<span class="r num">${c.water}/8잔</span>`)}<span class="wbar">${[...Array(8)].map((_, i) => `<button type="button" class="${i < c.water ? 'on' : ''}" data-wset="${i + 1 === c.water ? i : i + 1}" aria-label="물 ${i + 1}잔"></button>`).join('')}</span></section>`;
-const moneyW = () => { const l = D.ledger; if (!l) return ''; const over = l.budget_left < 0;
-  return `<button type="button" class="glass wd" data-tab="money" data-s="money">${hd('money', over ? '생활비 넘음' : '남은 생활비')}<b class="big num${over ? ' over' : ''}">${man(Math.abs(l.budget_left))}</b><small class="num">${l.per_day_left > 0 ? `하루 ${man(l.per_day_left)}` : over ? '이번 달 예산보다' : ''}</small>${l.incen_enabled ? `<small class="num">인센 카드 ${man(l.incen_left)}</small>` : ''}</button>`; };
-const healthW = () => { const h = X.health?.data, n = h ? healthNow(h) : null, ph = X.health?.err ? '못 읽음' : '…', sl = n && n.sleep !== '기록 없음';
-  return `<button type="button" class="glass wd" data-tab="health" data-s="health">${hd('health', sl ? '어젯밤 수면' : '걸음')}<b class="big num">${n ? (sl ? n.sleep : n.steps) : ph}</b><small class="num">${n ? (sl ? n.sleepSub : n.stepsSub) : ''}</small>${sl ? `<small class="num">걸음 ${n.steps}</small>` : n ? '<small>수면 기록 없음</small>' : ''}</button>`; };
-// 오늘 체크 고리
-function ringW(c) { const all = [...c.pill.filter((r) => !r.rest), ...c.skin, ...c.habit], d = all.filter((r) => r.on).length, p = all.length ? d / all.length * 100 : 0;
-  return `<section class="glass wd ringw" data-s="pill"><span class="dial xl" style="--p:${p}"><span class="num"><b>${d}</b>/${all.length}</span></span><span><b class="wt">오늘 체크</b><small>${d === all.length ? '다 했어요' : `${all.length - d}개 남음`}</small></span></section>`; }
-function todoW(c) { const l = c.todo.filter((r) => !r.on), late = l.filter((r) => r.due).length;
-  return `<section class="glass wd" data-s="todo">${hd('todo', '할 일')}<b class="big num">${l.length}개</b><small class="${late ? 'warn' : ''}">${late ? `기한 지난 것 ${late}개` : l.length ? esc(l[0].label) : '다 했어요'}</small></section>`; }
-const mileW = () => { const m = D.mile; if (!m) return ''; const dd = dayDiff(m[0], D.day); return `<button type="button" class="glass wd" data-tab="cal" data-s="day">${hd('day', '다음 큰 날짜')}<b class="big num">${dd ? 'D-' + dd : '오늘'}</b><small>${esc(m[1])}</small><small class="num">${mdk(m[0])}</small></button>`; };
-// 하루 한 줄: 지금 할 것과 하루 막대
-function nextW() {
-  const nm = nowMin(), ev = (D.cal?.today || []).filter((e) => !e.allDay).map((e) => ({ s: mm(e.start), e: Math.max(mm(e.end), mm(e.start) + 20), t: e.title, a: e.start, b: e.end, l: e.loc })).sort((a, b) => a.s - b.s), w = D.work, m = D.mile, dd = m ? dayDiff(m[0], D.day) : 0;
-  const wk = w.work && w.start && w.end ? { s: mm(w.start), e: mm(w.end), t: '근무', a: w.start, b: w.end } : null;
-  const cur = ev.find((e) => e.s <= nm && e.e > nm), nx = ev.find((e) => e.s > nm), wn = wk && wk.s > nm && (!nx || wk.s <= nx.s) ? wk : null, wc = wk && wk.s <= nm && wk.e > nm ? wk : null, x = cur || wn || nx || wc;
-  const from = Math.floor(Math.min(540, nm, ...(wk ? [wk.s] : []), ...ev.map((e) => e.s)) / 60) * 60, to = Math.max(1440, nm, ...ev.map((e) => e.e)), y = (n) => (n - from) / (to - from) * 100;
-  const seg = (e, c) => `<i class="${c}${e.e <= nm ? ' past' : ''}" style="left:${y(e.s)}%;width:${y(e.e) - y(e.s)}%"></i>`;
-  return `<button type="button" class="glass wd wide" data-tab="cal" data-s="day">${hd('day', x && x.s <= nm ? '지금' : '다음', m ? `<span class="r num">${esc(m[1])} ${dd ? 'D-' + dd : '오늘'}</span>` : '')}<span class="nx"><b class="big">${x ? esc(x.t) : '남은 일정이 없어요'}</b>${x ? `<b class="in num">${x.s <= nm ? `${x.b}까지` : `${span(x.s - nm)} 뒤`}</b>` : ''}</span><small class="num">${x ? `${x.a}~${x.b}${x.l ? ' · ' + esc(x.l) : ''}` : `내일 ${esc(tomorrowTxt())}`}</small>
-    <span class="daybar" aria-hidden="true">${wk ? seg(wk, 'w') : ''}${ev.map((e) => seg(e, 'e')).join('')}<u style="left:${y(nm)}%"></u></span><span class="dayx num" aria-hidden="true">${[...new Set([from, 720, 1080, 1440])].filter((n) => n >= from && (n === from || n - from > 100)).map((n) => `<span style="left:${y(n)}%">${n === 1440 ? 24 : n / 60}시</span>`).join('')}</span></button>`;
+// 챙기기: 약·습관·피부·물을 한 묶음으로. 피부 바르는 순서는 누를 때만 보임
+function careS(c) { const all = [...c.pill.filter((r) => !r.rest), ...c.skin, ...c.habit], left = all.filter((r) => !r.on).length, hl = c.skinHl ? `<p class="hl">${esc(c.skinHl)}</p>` : '';
+  return `<section class="card" data-s="care">${hd('챙기기', all.length ? (left ? left + '개 남음' : '다 했어요') : '')}${c.pill.length ? sec('약', cnt(c.pill), togs(c.pill)) : ''}${sec('습관', cnt(c.habit), c.habit.length ? togs(c.habit) : '<p class="mute">오늘 할 습관이 없어요.</p>')}` +
+    sec('피부', cnt(c.skin), c.skin.map((r) => rowHtml({ ...r, sub: '' })).join('') + (wide.matches ? hl : '') + `<details class="skd" data-k="skin"><summary>바르는 순서 보기</summary>${wide.matches ? '' : hl}${c.skin.map((r) => `<p><b>${esc(r.label.split(' · ')[0])}</b> ${r.sub}</p>`).join('')}</details>`) +
+    sec('물', `${c.water}/8잔`, `<div class="wbar">${[...Array(8)].map((_, i) => `<button type="button" class="${i < c.water ? 'on' : ''}" data-wset="${i + 1 === c.water ? i : i + 1}" aria-label="물 ${i + 1}잔"></button>`).join('')}</div>`) + `</section>`; }
+// 돈·수면·큰 날짜: 한 줄씩, 누르면 그 화면으로
+const lk = (go, k, t, v, s, cls) => `<button type="button" class="lk" data-tab="${go}" data-s="${k}"><span class="t">${t}</span><span class="v num"><b class="${cls || ''}">${v}</b>${s ? `<small>${s}</small>` : ''}</span>${CHEV}</button>`;
+function linksS() { const l = D.ledger, h = X.health?.data, n = h ? healthNow(h) : null, m = D.mile, over = l && l.budget_left < 0, sl = n && n.sleep !== '기록 없음', dd = m ? dayDiff(m[0], D.day) : 0;
+  return `<section class="card lks">${l ? lk('money', 'money', over ? '넘은 생활비' : '남은 생활비', man(Math.abs(l.budget_left)), [l.per_day_left > 0 ? `하루 ${man(l.per_day_left)}` : '', l.incen_enabled ? `인센 ${man(l.incen_left)}` : ''].filter(Boolean).join(', '), over ? 'over' : '') : ''}` +
+    lk('health', 'health', '어젯밤 수면', n ? n.sleep : X.health?.err ? '못 읽음' : '…', n ? [sl ? n.sleepSub : '', n.steps !== '기록 없음' ? `걸음 ${n.steps}` : ''].filter(Boolean).join(', ') : '') +
+    (m ? lk('cal', 'mile', esc(m[1]), dd ? 'D-' + dd : '오늘', mdk(m[0])) : '') + `</section>`; }
+// 지금: 이어지는 일 하나만 크게, 남은 일정과 내일은 한 줄씩
+function nowS() {
+  const nm = nowMin(), w = D.work, ev = (D.cal?.today || []).filter((e) => !e.allDay).map((e) => ({ s: mm(e.start), e: Math.max(mm(e.end), mm(e.start) + 20), t: e.title, a: e.start, b: e.end, l: e.loc }));
+  const wk = w.work && w.start && w.end ? [{ s: mm(w.start), e: mm(w.end), t: '근무', a: w.start, b: w.end, w: true }] : [], all = [...wk, ...ev].sort((a, b) => a.s - b.s);
+  const x = ev.sort((a, b) => a.s - b.s).find((e) => e.s <= nm && e.e > nm) || all.find((e) => e.s > nm) || all.find((e) => e.s <= nm && e.e > nm);
+  const rest = all.filter((e) => e !== x && e.e > nm).slice(0, 3), ad = (D.cal?.today || []).filter((e) => e.allDay);
+  const ln = (tm, t, l) => `<div class="ev"><span class="tm num">${tm}</span><span>${esc(t)}${l ? ` <span class="loc">${esc(l)}</span>` : ''}</span></div>`;
+  return `<section class="card nowc" data-s="day" id="sec-today">${x ? `<span class="k1 num">${x.s <= nm ? '지금' : span(x.s - nm) + ' 뒤'}</span><b class="big">${esc(x.t)}</b><span class="when num">${x.a}~${x.b}${x.l ? ', ' + esc(x.l) : ''}</span>` : '<b class="big">오늘 남은 일정이 없어요</b>'}
+    <div class="evs">${ad.map((e) => ln('종일', e.title, e.loc)).join('')}${rest.map((e) => e.w && e.s <= nm ? ln('근무', e.b + '까지') : ln(e.a, e.t, e.l)).join('')}${ln('내일', tomorrowTxt())}</div></section>`;
 }
-const dayList = () => `<section class="glass" data-s="day" id="sec-today">${hd('day', '하루')}${dayHtml()}<p class="tmrw"><span>내일</span> ${esc(tomorrowTxt())}</p></section>`;
-function phoneHtml() { const c = checks(); ALL = c; const b = briefHtml(), p = phase(), n = p === 'night';
-  return (n ? `<section class="glass" id="sec-night"><p class="lead">회고할 시간이에요</p><p class="mute">오늘 하루는 듀엣에서 이어 써요.</p></section>` : '') + `<div class="wds">${nextW()}${ringW(c)}${todoW(c)}${moneyW()}${healthW()}</div>` + (p === 'brief' ? b : '') + pillS(c) + habitS(c) + waterS(c) + todoS(c) + skinS(c) + dayList() + (p === 'brief' ? '' : b); }
+function phoneHtml() { const c = checks(); ALL = c; const p = phase();
+  return (p === 'night' ? `<section class="card" id="sec-night"><p class="lead">회고할 시간이에요</p><p class="mute">오늘 하루는 듀엣에서 이어 써요.</p></section>` : '') + nowS() + briefHtml(p !== 'brief') + todoS(c) + careS(c) + linksS(); }
 // 넓은 화면
-function deskHtml() { const c = checks(); ALL = c; return `<div class="desk"><div class="col">${flowDay()}</div><div class="col"><div class="wds">${ringW(c)}${healthW()}</div>${pillS(c)}${habitS(c)}${waterS(c)}${skinS(c)}</div><div class="col"><div class="wds">${moneyW()}${mileW()}</div>${todoS(c)}${briefHtml()}</div></div>`; }
-function dayHtml() {
-  const nm = nowMin(), toM = (t) => { const [a, b] = String(t || '').split(':').map(Number); return a * 60 + b; }, w = D.work, k = kstNow();
-  const ev = [...(w.work ? [{ m: w.start ? toM(w.start) : -1, end: w.end ? toM(w.end) : 0, tm: w.start || '', t: '근무', s: w.end ? w.end + '까지' : '' }] : []),
-    ...(D.cal?.today || []).map((e) => e.allDay ? { m: -1, tm: '종일', t: e.title, s: e.loc } : { m: toM(e.start), end: toM(e.end), tm: e.start, t: e.title, s: e.end + '까지' })];
-  ev.push({ m: nm, tm: `${String(k.h).padStart(2, '0')}:${String(k.min % 60).padStart(2, '0')}`, t: '지금', now: true }); ev.sort((a, b) => a.m - b.m);
-  return ev.map((e, i) => `<div class="ln num${i ? '' : ' first'}${i === ev.length - 1 ? ' end' : ''}${e.now ? ' cur' : e.end && e.end <= nm ? ' past' : ''}"><span>${esc(e.tm)}</span><i></i><span>${esc(e.t)}</span><span class="t13 mute">${esc(e.s || '')}</span></div>`).join('') + (D.cal ? '' : '<p class="t13 mute">캘린더가 아직 연결되지 않아 근무 요일만 보여요.</p>');
-}
+function deskHtml() { const c = checks(); ALL = c; return `<div class="desk"><div class="col">${flowDay()}</div><div class="col">${linksS()}${careS(c)}</div><div class="col">${todoS(c)}${briefHtml()}</div></div>`; }
 const ADD = '<form class="add" id="todoF"><input id="todoIn" aria-label="할 일 넣기" placeholder="할 일 한 줄 넣기" maxlength="200" autocomplete="off" enterkeyhint="done"><button type="submit">넣기</button></form>';
 function lines(s) { return unesc(s).split('\n').map((x) => x.trim()).filter((x) => x && !/^[-•|\s]*$/.test(x)); }
 function briefItem(l) {
@@ -360,17 +197,19 @@ function briefItem(l) {
   return `<p>${linkHtml(rest[0] || '')}${rest.length > 1 ? `<br><span class="src">${linkHtml(rest.slice(1).join(' · '))}</span>` : ''}${link ? ` <a href="${esc(link)}" target="_blank" rel="noopener">원문</a>` : ''}</p>`;
 }
 const one = (s) => { for (const l of lines(s)) { const t = l.replace(/^[-•]\s*/, '').split('|').map((x) => x.trim()).find((x) => x && !/^https?:\/\//.test(x)); if (t) return t; } return ''; };
-function briefHtml() {
+// short: 아침이 지나면 첫 줄만 보이고 나머지는 접음
+function briefHtml(short) {
   const b = D.brief;
-  if (!b) return `<section class="glass" id="sec-brief" data-s="brief"><h2>${ic('brief')}아침 브리핑</h2><p class="mute">오늘 브리핑이 아직 없어요. 근무일엔 출근 준비 전에, 휴무일엔 오전에 와요.</p></section>`;
+  if (!b) return `<section class="card" id="sec-brief" data-s="brief"><h2>아침 브리핑</h2><p class="mute">오늘 브리핑이 아직 없어요. 근무일엔 출근 준비 전에, 휴무일엔 오전에 와요.</p></section>`;
   const mind = D.mind ? `<div class="rt"><b>어제 정한 마음가짐</b><div class="prose">${esc(unesc(D.mind))}</div></div>` : '';
   const F = [['지금 챙길 것', '챙길 것'], ['날씨', '날씨'], ['응원', '응원'], ['개인 요약', '개인'], ['중요 메일', '메일'], ['주요 뉴스 요약', '뉴스'], ['뉴스', '뉴스 자세히'], ['금융 이슈 요약', '금융'], ['금융', '금융 자세히'], ['이번 주 앞', '이번 주'], ['알아만 둘 것', '알아 둘 것']];
   // 요약 칸이 있으면 자세히 칸은 요약 칸 펼침 안에 붙여요
   const pair = { '주요 뉴스 요약': '뉴스', '금융 이슈 요약': '금융' };
   const rows = F.filter(([k]) => !Object.values(pair).includes(k) || !b[Object.keys(pair).find((x) => pair[x] === k)]).filter(([k]) => String(b[k] || '').trim());
-  return `<section class="glass fill" id="sec-brief" data-s="brief"><h2>${ic('brief')}아침 브리핑<a class="r t13 mute" href="${esc(b.url)}" target="_blank" rel="noopener">노션</a></h2>${mind}` +
-    rows.map(([k, lab]) => { const more = pair[k] ? lines(b[pair[k]]) : []; const ls = lines(b[k]);
-      return `<details class="bf" data-k="b${esc(k)}"><summary><span class="k">${esc(lab)}</span><span class="one">${esc(one(b[k]))}</span><span class="chev" aria-hidden="true">›</span></summary><div class="full">${ls.map(briefItem).join('')}${more.length ? '<p class="src">자세히</p>' + more.map(briefItem).join('') : ''}</div></details>`; }).join('') + `</section>`;
+  const list = rows.map(([k, lab]) => { const more = pair[k] ? lines(b[pair[k]]) : []; const ls = lines(b[k]);
+      return `<details class="bf" data-k="b${esc(k)}"><summary><span class="k">${esc(lab)}</span><span class="one">${esc(one(b[k]))}</span>${CHEV}</summary><div class="full">${ls.map(briefItem).join('')}${more.length ? '<p class="src">자세히</p>' + more.map(briefItem).join('') : ''}</div></details>`; });
+  return `<section class="card fill" id="sec-brief" data-s="brief"><h2>아침 브리핑<a class="r" href="${esc(b.url)}" target="_blank" rel="noopener">노션에서 보기</a></h2>${mind}` +
+    (short && list.length > 1 ? `${list[0]}<details class="more bmore" data-k="bmore"><summary>${list.length - 1}개 더 보기</summary>${list.slice(1).join('')}</details>` : list.join('')) + `</section>`;
 }
 function tomorrowTxt() {
   const w = D.tomorrow.work, c = D.cal?.tomorrow, f = c?.find((e) => !e.allDay) || c?.[0], t = f ? (f.allDay ? f.title : `${f.start} ${f.title}`) : '';
@@ -395,24 +234,24 @@ function checks() {
 }
 const rowHtml = (r) => `<button type="button" class="row${r.on ? ' on' : ''}${r.due && !r.on ? ' due' : ''}${r.pend ? ' pend' : ''}" data-key="${esc(r.key)}" aria-pressed="${r.on}"><span class="ck" aria-hidden="true"></span><span class="t"><b>${esc(r.label)}</b>${r.sub ? `<small>${r.sub}</small>` : ''}</span>${r.st ? `<span class="st">${r.st}</span>` : ''}</button>`;
 const JUST = {};
-function listHtml(rows, folded) {
+function listHtml(rows, max) {
   const now = Date.now(), stay = (r) => r.on && JUST[r.key] && now - JUST[r.key] < 1500;
   const left = rows.filter((r) => !r.on || stay(r)), done = rows.filter((r) => r.on && !stay(r));
-  return `<div class="grp">${left.map(rowHtml).join('')}</div>` + (done.length ? `<details class="done" data-k="d${esc(done[0].key.split(':')[0])}"${folded === false ? ' open' : ''}><summary>끝낸 것 ${done.length}개</summary><div class="grp">${done.map(rowHtml).join('')}</div></details>` : '');
+  const cut = left.length > max + 1 ? max : left.length;
+  return `<div class="grp">${left.slice(0, cut).map(rowHtml).join('')}</div>` + (cut < left.length ? `<details class="more in" data-k="tmore"><summary>${left.length - cut}개 더 보기</summary>${left.slice(cut).map(rowHtml).join('')}</details>` : '') + (done.length ? `<details class="done" data-k="d${esc(done[0].key.split(':')[0])}"><summary>끝낸 것 ${done.length}개</summary><div class="grp">${done.map(rowHtml).join('')}</div></details>` : '');
 }
 let ALL = null;
 let lockMsg = '';
-const cnt = (rows) => rows.length ? `<span class="r num">${rows.filter((r) => r.on).length}/${rows.length}</span>` : '';
 function renderAlerts(main) {
   const a = D?.alerts || [];
   localStorage.setItem('bp-seen', a[0]?.created_at || localStorage.getItem('bp-seen') || '');
   $('#bdg').classList.add('hide');
   const fmt = (s) => { const k = new Date(new Date(s).getTime() + 9 * 36e5); return `${k.getUTCMonth() + 1}/${k.getUTCDate()} ${String(k.getUTCHours()).padStart(2, '0')}:${String(k.getUTCMinutes()).padStart(2, '0')}`; };
-  main.innerHTML = `<section class="glass"><h2>알림함 · 7일<button type="button" class="r btn" data-back>돌아가기</button></h2>${a.length ? a.map((x) => `<div class="al"><div class="h"><b>${esc(x.title)}</b><span class="t13 mute num">${fmt(x.created_at)}${x.sent_at ? '' : ' · 보내기 전'}</span></div>${x.body ? `<p>${esc(x.body)}</p>` : ''}${x.link ? `<p><a href="${esc(x.link)}" target="_blank" rel="noopener">열기</a></p>` : x.view && x.view !== 'alerts' ? `<p><a href="?v=${esc(x.view)}" data-v="${esc(x.view)}">보기</a></p>` : ''}</div>`).join('') : '<p class="mute">지난 7일 동안 온 알림이 없어요.</p>'}</section>`;
+  main.innerHTML = `<section class="card"><h2>알림함<button type="button" class="r btn" data-back>돌아가기</button></h2>${a.length ? a.map((x) => `<div class="al"><div class="h"><b>${esc(x.title)}</b><span class="t13 mute num">${fmt(x.created_at)}${x.sent_at ? '' : ', 보내기 전'}</span></div>${x.body ? `<p>${esc(x.body)}</p>` : ''}${x.link ? `<p><a href="${esc(x.link)}" target="_blank" rel="noopener">열기</a></p>` : x.view && x.view !== 'alerts' ? `<p><a href="?v=${esc(x.view)}" data-v="${esc(x.view)}">보기</a></p>` : ''}</div>`).join('') : '<p class="mute">지난 7일 동안 온 알림이 없어요.</p>'}</section>`;
 }
 function renderLock(main) {
   $('#hd').innerHTML = '비서<small>처음 한 번 열쇠를 넣어 주세요</small>';
-  main.innerHTML = `<section class="glass"><p class="lead">열쇠를 넣어 주세요</p><p class="mute">맥의 Claude 폴더 <b>biseo-phone/열쇠.txt</b>에 있어요. 맥에서 복사하면 아이폰에 붙여 넣을 수 있어요(같은 Apple 계정).</p>
+  main.innerHTML = `<section class="card"><p class="lead">열쇠를 넣어 주세요</p><p class="mute">맥의 Claude 폴더 <b>biseo-phone/열쇠.txt</b>에 있어요. 맥에서 복사하면 아이폰에 붙여 넣을 수 있어요(같은 Apple 계정).</p>
   <label class="f" for="k">열쇠</label><form id="kf"><input class="in" id="k" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="bs-로 시작해요"><p></p><button type="submit" class="btn pri" id="kgo">열기</button></form><p class="err" id="kerr">${esc(lockMsg)}</p></section>`;
   $('#kf').onsubmit = async (ev) => { ev.preventDefault(); const v = $('#k').value.replace(/[\s\u200b-\u200d\ufeff]/g, '');
     if (!v) { $('#kerr').textContent = '열쇠를 붙여 넣어 주세요'; return; }
@@ -420,11 +259,11 @@ function renderLock(main) {
     KEY = v; try { await api('/status'); localStorage.setItem('bp-key', KEY); lockMsg = ''; view = ''; load(true); flushQ(); } catch (e) { KEY = ''; $('#kerr').textContent = e.status === 401 ? '열쇠가 맞지 않아요. 다시 확인해 주세요' : '서버에 닿지 않아요. 인터넷을 확인해 주세요'; } };
 }
 async function renderSetup(main) {
-  main.innerHTML = `<section class="glass"><div class="skel"></div><div class="skel"></div></section>`;
+  main.innerHTML = `<section class="card"><div class="skel"></div><div class="skel"></div></section>`;
   let st = { notion: false, ics: false, flags: {}, subs: 0 }; try { st = await api('/status'); } catch (e) { toast(e.message); }
   if (view !== 'setup') return;
   const f = st.flags || {}; const pushOk = 'PushManager' in window; const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-  main.innerHTML = `<section class="glass"><h2>알림<button type="button" class="r btn" data-back>돌아가기</button></h2>
+  main.innerHTML = `<section class="card"><h2>알림<button type="button" class="r btn" data-back>돌아가기</button></h2>
   ${!standalone && /iPhone|iPad/.test(navigator.userAgent) ? '<p class="err">아이폰은 홈 화면에 추가한 앱에서만 알림을 받을 수 있어요. 공유 버튼 → 홈 화면에 추가 → 그 아이콘으로 열어 주세요.</p>' : ''}
   <p>${st.subs ? `알림 받는 기기 ${st.subs}대` : '아직 알림을 켠 기기가 없어요'}</p>
   <button type="button" class="btn pri" id="pushOn"${pushOk ? '' : ' disabled'}>이 기기 알림 켜기</button> <button type="button" class="btn" id="pushTest">시험 알림</button>
@@ -432,14 +271,14 @@ async function renderSetup(main) {
   <div class="sw"><span>21:50 빠진 약·루틴<br><small class="t13 mute">빠진 게 있을 때만</small></span><input type="checkbox" data-flag="missed"${f.missed !== false ? ' checked' : ''}></div>
   <div class="sw"><span>회고 알림 22:30(금 23:00)<br><small class="t13 mute">메인 채널 회고 알림을 끈 뒤에 켜요</small></span><input type="checkbox" data-flag="retro"${f.retro === true ? ' checked' : ''}></div>
   <p class="t13 mute">무음: 근무일 기상 전, 휴무일 10:00 전, 23:30 뒤. 그 사이 온 알림은 모았다가 보내요.</p></section>
-  <section class="glass"><h2>노션 연결 ${st.notion ? '· 연결됨' : ''}</h2>
+  <section class="card"><h2>노션 연결${st.notion ? '<span class="r">연결됨</span>' : ''}</h2>
   <ol class="how"><li>맥에서 notion.so/profile/integrations 열기 → <b>새 통합</b> → 이름 '비서 폰', 종류 내부(Internal) → 저장</li><li>'내부 통합 시크릿'(ntn_로 시작) 복사</li><li>노션 'AI 비서 (비서 허브)' 페이지 오른쪽 위 ⋯ → <b>연결</b> → '비서 폰' 추가</li><li>아래 칸에 붙여 넣고 저장</li></ol>
   <input class="in" id="nt" type="password" autocomplete="off" placeholder="ntn_…"><p></p><button type="button" class="btn pri" id="ntGo">노션 저장</button></section>
-  <section class="glass"><h2>구글 캘린더 ${st.ics ? '· ' + st.ics + '개 연결됨' : ''}</h2>
+  <section class="card"><h2>구글 캘린더${st.ics ? `<span class="r">${st.ics}개 연결됨</span>` : ''}</h2>
   <ol class="how"><li>맥에서 calendar.google.com → 오른쪽 위 톱니 → 설정</li><li>왼쪽 '내 캘린더의 설정'에서 기본 캘린더(내 이름) 누르기</li><li>맨 아래 쪽 <b>'iCal 형식의 비공개 주소'</b> 복사(공개 주소 아님)</li><li>아래 칸에 붙여 넣고 저장</li></ol>
   <input class="in" id="ics" type="password" autocomplete="off" placeholder="https://calendar.google.com/calendar/ical/…/basic.ics"><p></p><button type="button" class="btn pri" id="icsGo">캘린더 저장</button>
   <p class="t13 mute">토큰과 주소는 장부 서버의 잠긴 표에만 저장돼요. 화면과 저장소엔 남지 않아요.</p></section>
-  <section class="glass"><h2>이 기기</h2><button type="button" class="btn" id="logout">열쇠 지우기</button></section>`;
+  <section class="card"><h2>이 기기</h2><button type="button" class="btn" id="logout">열쇠 지우기</button></section>`;
   $('#pushOn').onclick = enablePush;
   $('#pushTest').onclick = async () => { try { await api('/test', {}); toast('시험 알림을 보냈어요'); } catch (e) { toast(e.message); } };
   main.querySelectorAll('[data-flag]').forEach((el) => el.onchange = async () => { try { await api('/setup', { flags: { [el.dataset.flag]: el.checked } }); toast('저장했어요'); } catch (e) { el.checked = !el.checked; toast(e.message); } });
@@ -524,7 +363,7 @@ async function load(force) {
     if (e.status === 412) { view = 'setup'; render(); toast('노션을 먼저 연결해 주세요'); return; }
     if (tab !== 'today') return;
     if (D) { render(); toast(navigator.onLine ? '새로 못 읽었어요. 마지막 화면이에요' : '오프라인이라 마지막 화면이에요'); }
-    else $('#main').innerHTML = `<section class="glass"><p class="err">불러오지 못했어요: ${esc(e.message)}</p><button type="button" class="btn pri" onclick="location.reload()">다시 시도</button></section>`;
+    else $('#main').innerHTML = `<section class="card"><p class="err">불러오지 못했어요: ${esc(e.message)}</p><button type="button" class="btn pri" onclick="location.reload()">다시 시도</button></section>`;
   }
 }
 addEventListener('online', () => flushQ());
